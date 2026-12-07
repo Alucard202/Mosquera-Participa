@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel administrativo · Mosquera Participa</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="../css/estilos.css" rel="stylesheet">
+</head>
+<!-- data-base="../" hace que los enlaces del navbar funcionen desde /admin -->
+<body data-pagina="admin" data-base="../">
+  <header id="navbar-mp"></header>
+
+  <main class="container py-4">
+
+    <!-- ===== Acceso restringido (simulado en front-end) ===== -->
+    <section id="login" class="row justify-content-center d-none">
+      <div class="col-md-6 col-lg-4">
+        <form class="card p-4" id="form-login" novalidate>
+          <h1 class="h4 fw-bold text-center"><i class="bi bi-shield-lock"></i> Acceso administrador</h1>
+          <div class="mb-3 mt-3">
+            <label for="correo" class="form-label">Correo</label>
+            <input id="correo" type="email" class="form-control" required autocomplete="username">
+          </div>
+          <div class="mb-3">
+            <label for="clave" class="form-label">Contraseña</label>
+            <input id="clave" type="password" class="form-control" required autocomplete="current-password">
+          </div>
+          <div class="alert alert-danger py-2 small d-none" id="login-error">Correo o contraseña incorrectos.</div>
+          <button class="btn btn-verde w-100">Ingresar</button>
+          <p class="small text-muted mt-3 mb-0">Demo académica: <code>admin@mosquera.gov.co</code> / <code>admin123</code></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===== Panel ===== -->
+    <section id="panel" class="d-none">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3 fw-bold mb-0">Panel de gestión de reportes</h1>
+        <div class="d-flex gap-2">
+          <button class="btn btn-sm btn-outline-secondary" id="btn-reiniciar"><i class="bi bi-arrow-counterclockwise"></i> Restaurar datos de ejemplo</button>
+          <button class="btn btn-sm btn-outline-danger" id="btn-salir"><i class="bi bi-box-arrow-right"></i> Salir</button>
+        </div>
+      </div>
+
+      <!-- Estadísticas -->
+      <div class="row g-3 mb-4" id="kpis"></div>
+      <div class="row g-3 mb-4">
+        <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+          <h2 class="h6 fw-bold">Reportes por categoría</h2><div id="por-categoria"></div>
+        </div></div></div>
+        <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+          <h2 class="h6 fw-bold">Reportes por barrio</h2><div id="por-barrio"></div>
+        </div></div></div>
+      </div>
+
+      <!-- Tabla de gestión -->
+      <div class="card"><div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <h2 class="h6 fw-bold mb-0">Gestión de reportes</h2>
+          <select id="filtro" class="form-select form-select-sm w-auto" aria-label="Filtrar por estado">
+            <option value="todos">Todos los estados</option>
+            <option value="pendiente">Pendiente</option>
+            <option value="revision">En revisión</option>
+            <option value="resuelto">Resuelto</option>
+          </select>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover tabla-admin mb-0">
+            <thead><tr><th>Código</th><th>Reporte</th><th>Categoría</th><th>Barrio</th><th>Apoyos</th><th>Estado</th><th></th></tr></thead>
+            <tbody id="tabla"></tbody>
+          </table>
+        </div>
+      </div></div>
+    </section>
+  </main>
+
+  <footer id="footer-mp"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    /* ---- Panel administrativo ----
+       NOTA: el login es solo una simulación visual para el front-end.
+       En la versión final la autenticación debe validarse en el servidor. */
+    document.addEventListener('DOMContentLoaded', () => {
+      const $ = (id) => document.getElementById(id);
+      const activo = () => sessionStorage.getItem('mp_admin') === '1';
+
+      function barras(contenedor, datos, total) {
+        contenedor.innerHTML = Object.entries(datos).sort((a, b) => b[1] - a[1]).map(([n, v]) => `
+          <div class="mb-2"><div class="d-flex justify-content-between small"><span>${MP.esc(n)}</span><strong>${v}</strong></div>
+          <div class="barra"><div style="width:${total ? (v / total) * 100 : 0}%"></div></div></div>`).join('');
+      }
+
+      function pintarTodo() {
+        const lista = MP.reportes(), c = MP.conteos(lista);
+        const tasa = c.total ? Math.round((c.resuelto / c.total) * 100) : 0;
+
+        // KPIs
+        const kpis = [['Total', c.total, 'bi-collection', '#1B5E20'], ['Pendientes', c.pendiente, 'bi-hourglass-split', '#FF8F00'],
+                      ['En revisión', c.revision, 'bi-search', '#1565C0'], ['Tasa de resolución', tasa + '%', 'bi-graph-up-arrow', '#1B5E20']];
+        $('kpis').innerHTML = kpis.map(([t, n, ic, col]) => `
+          <div class="col-6 col-lg-3"><div class="card"><div class="card-body d-flex align-items-center gap-3">
+            <i class="bi ${ic} fs-2" style="color:${col}"></i><div><div class="stat-num">${n}</div><div class="small text-muted">${t}</div></div>
+          </div></div></div>`).join('');
+
+        // Distribuciones
+        const porCat = {}, porBarrio = {};
+        lista.forEach(r => {
+          porCat[MP.CATEGORIAS[r.categoria].label] = (porCat[MP.CATEGORIAS[r.categoria].label] || 0) + 1;
+          porBarrio[r.barrio] = (porBarrio[r.barrio] || 0) + 1;
+        });
+        barras($('por-categoria'), porCat, c.total);
+        barras($('por-barrio'), porBarrio, c.total);
+
+        // Tabla filtrada
+        const f = $('filtro').value;
+        $('tabla').innerHTML = lista.filter(r => f === 'todos' || r.estado === f).map(r => `
+          <tr>
+            <td><code>${MP.esc(r.id)}</code></td>
+            <td class="fw-semibold">${MP.esc(r.titulo)}<div class="small text-muted fw-normal">${MP.fecha(r.fecha)}</div></td>
+            <td>${MP.CATEGORIAS[r.categoria].label}</td><td>${MP.esc(r.barrio)}</td><td>${r.apoyos}</td>
+            <td><select class="form-select form-select-sm sel-estado" data-id="${MP.esc(r.id)}" aria-label="Estado de ${MP.esc(r.id)}">
+              ${Object.entries(MP.ESTADOS).map(([k, v]) => `<option value="${k}" ${k === r.estado ? 'selected' : ''}>${v.label}</option>`).join('')}
+            </select></td>
+            <td><button class="btn btn-sm btn-outline-danger btn-borrar" data-id="${MP.esc(r.id)}" aria-label="Eliminar ${MP.esc(r.id)}"><i class="bi bi-trash"></i></button></td>
+          </tr>`).join('') || '<tr><td colspan="7" class="text-center text-muted py-4">Sin reportes.</td></tr>';
+      }
+
+      function mostrar() {
+        $('login').classList.toggle('d-none', activo());
+        $('panel').classList.toggle('d-none', !activo());
+        if (activo()) pintarTodo();
+      }
+
+      $('form-login').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const ok = $('correo').value.trim().toLowerCase() === 'admin@mosquera.gov.co' && $('clave').value === 'admin123';
+        $('login-error').classList.toggle('d-none', ok);
+        if (ok) { sessionStorage.setItem('mp_admin', '1'); mostrar(); }
+      });
+      $('btn-salir').addEventListener('click', () => { sessionStorage.removeItem('mp_admin'); mostrar(); });
+      $('btn-reiniciar').addEventListener('click', () => {
+        if (confirm('Se borrarán los cambios y se restaurarán los reportes de ejemplo. ¿Continuar?')) { MP.reiniciar(); pintarTodo(); }
+      });
+      $('filtro').addEventListener('change', pintarTodo);
+      $('tabla').addEventListener('change', (e) => {
+        if (e.target.classList.contains('sel-estado')) { MP.cambiarEstado(e.target.dataset.id, e.target.value); pintarTodo(); }
+      });
+      $('tabla').addEventListener('click', (e) => {
+        const b = e.target.closest('.btn-borrar');
+        if (b && confirm('¿Eliminar este reporte?')) { MP.eliminar(b.dataset.id); pintarTodo(); }
+      });
+      mostrar();
+    });
+  </script>
+</body>
+</html>

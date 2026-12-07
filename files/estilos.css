@@ -1,0 +1,95 @@
+/* =========================================================
+   Mosquera Participa - Hoja de estilos principal
+   Paleta: verde #1B5E20 | naranja #FF8F00 | fondo #F8F9FA
+   ========================================================= */
+:root {
+  --mp-verde: #1B5E20;
+  --mp-verde-claro: #E8F5E9;
+  --mp-naranja: #FF8F00;
+  --mp-naranja-osc: #E67E00;
+  --mp-fondo: #F8F9FA;
+  --bs-body-bg: var(--mp-fondo);
+  --bs-link-color: var(--mp-verde);
+}
+body { background: var(--mp-fondo); color: #1c2b21; }
+main { min-height: 70vh; }
+
+/* ---------- Navbar ---------- */
+.bg-mp { background: var(--mp-verde); }
+.navbar .nav-link { color: #e6f2e7; font-weight: 500; border-radius: .5rem; }
+.navbar .nav-link:hover, .navbar .nav-link.active { background: rgba(255,255,255,.14); color: #fff; }
+
+/* ---------- Botones ---------- */
+.btn-mp { background: var(--mp-naranja); border-color: var(--mp-naranja); color: #1b1200; font-weight: 700; }
+.btn-mp:hover, .btn-mp:focus { background: var(--mp-naranja-osc); border-color: var(--mp-naranja-osc); color: #000; }
+.btn-verde { background: var(--mp-verde); border-color: var(--mp-verde); color: #fff; }
+.btn-verde:hover { background: #144a18; border-color: #144a18; color: #fff; }
+.btn-outline-verde { border-color: var(--mp-verde); color: var(--mp-verde); }
+.btn-outline-verde:hover, .btn-outline-verde.active { background: var(--mp-verde); color: #fff; }
+.form-control:focus, .form-select:focus, .btn:focus-visible {
+  border-color: var(--mp-verde); box-shadow: 0 0 0 .25rem rgba(27,94,32,.25);
+}
+
+/* ---------- Portada ---------- */
+.hero { background: linear-gradient(135deg, #1B5E20 0%, #2E7D32 100%); color: #fff; padding: 3.5rem 0 4.5rem; }
+.hero h1 { font-weight: 800; letter-spacing: -.02em; }
+.hero p.lead { color: #d7ecd8; max-width: 36rem; }
+.stat-card { margin-top: -2.6rem; }
+.stat-card .card { box-shadow: 0 6px 20px rgba(0,0,0,.08); }
+.stat-num { font-size: 2rem; font-weight: 800; line-height: 1; }
+
+/* ---------- Tarjetas ---------- */
+.card { border: 1px solid #e3e8e4; border-radius: 1rem; background: #fff; }
+.card-reporte { transition: box-shadow .2s, transform .2s; }
+.card-reporte:hover { box-shadow: 0 10px 24px rgba(27,94,32,.12); transform: translateY(-2px); }
+.card-reporte .card-img-top { height: 160px; object-fit: cover; border-radius: 1rem 1rem 0 0; }
+.card-reporte.destacado { outline: 3px solid var(--mp-naranja); }
+
+/* ---------- Estados ---------- */
+.badge-estado { font-weight: 600; padding: .45em .75em; border-radius: 2rem; }
+.estado-pendiente { background: #FFF1D6; color: #8a4b00; }
+.estado-revision  { background: #DCEBFF; color: #0b4a99; }
+.estado-resuelto  { background: var(--mp-verde-claro); color: var(--mp-verde); }
+
+/* ---------- Mapa ---------- */
+.mapa { height: 460px; border-radius: 1rem; border: 1px solid #d5ddd6; z-index: 1; }
+.mapa-sm { height: 320px; }
+.pin {
+  display: grid; place-items: center; width: 30px; height: 30px; color: #fff; font-size: .9rem;
+  border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 2px solid #fff;
+  box-shadow: 0 3px 8px rgba(0,0,0,.35);
+}
+.pin i { transform: rotate(45deg); }
+.leyenda span { display: inline-flex; align-items: center; gap: .4rem; margin-right: 1rem; font-size: .9rem; }
+.leyenda i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+
+/* ---------- Pasos ---------- */
+.paso-icono {
+  width: 56px; height: 56px; border-radius: 1rem; display: grid; place-items: center;
+  background: var(--mp-verde-claro); color: var(--mp-verde); font-size: 1.6rem;
+}
+
+/* ---------- Formulario ---------- */
+.cat-opcion { position: absolute; opacity: 0; }
+.cat-opcion + label {
+  display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: .8rem .4rem;
+  border: 1.5px solid #cfd8d1; border-radius: .8rem; cursor: pointer; text-align: center;
+  font-size: .85rem; font-weight: 600; background: #fff; height: 100%;
+}
+.cat-opcion + label i { font-size: 1.4rem; color: var(--mp-verde); }
+.cat-opcion:checked + label { border-color: var(--mp-verde); background: var(--mp-verde-claro); }
+.cat-opcion:focus-visible + label { box-shadow: 0 0 0 .25rem rgba(27,94,32,.25); }
+#vista-foto { max-height: 200px; border-radius: .8rem; }
+
+/* ---------- Dashboard ---------- */
+.barra { height: 10px; background: #e6ebe7; border-radius: 10px; overflow: hidden; }
+.barra > div { height: 100%; background: var(--mp-verde); border-radius: 10px; }
+.tabla-admin td, .tabla-admin th { vertical-align: middle; }
+.tabla-admin select { min-width: 140px; }
+
+/* ---------- Pie ---------- */
+.footer-mp { background: #123d16; color: #cfe3d0; }
+.footer-mp a { color: #fff; text-decoration: none; }
+.footer-mp a:hover { text-decoration: underline; }
+
+@media (max-width: 575px) { .mapa { height: 360px; } .hero { padding: 2.5rem 0 3.5rem; } }

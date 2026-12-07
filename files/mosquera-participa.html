@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mosquera Participa: reporta y sigue los problemas de tu municipio</title>
+  <meta name="description" content="Marca un problema en el mapa de Mosquera, recibe un código y sigue su estado hasta que se resuelva.">
+  <meta name="theme-color" content="#0C2A1A">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23F4B942'/%3E%3Cpath d='M32 50s-13-11-13-22a13 13 0 1 1 26 0c0 11-13 22-13 22z' fill='%230C2A1A'/%3E%3Ccircle cx='32' cy='28' r='5' fill='%23F4B942'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
+  <style>
+/* =========================================================
+   Mosquera Participa
+   Tokens, base, componentes y secciones
+   ========================================================= */
+
+:root {
+  /* Color */
+  --bosque: #0C2A1A;
+  --bosque-2: #123A25;
+  --bosque-3: #071C11;
+  --hoja: #1B7A43;
+  --hoja-suave: #E4F0DE;
+  --ambar: #F4B942;
+  --papel: #F3F6EE;
+  --blanco: #FFFFFF;
+  --tinta: #15231B;
+  --tinta-2: #4A5C50;
+  --linea: #DAE3D3;
+  --linea-fuerte: #B9C9B0;
+  --sobre-oscuro: #F4F8F0;
+  --sobre-oscuro-2: #B9CDBE;
+  --error: #B3261E;
+
+  /* Etapas de un reporte */
+  --st-recibido: #F4B942;
+  --st-revision: #E8843C;
+  --st-gestion: #3A78C2;
+  --st-resuelto: #1B7A43;
+
+  /* Tipografía y espacio */
+  --fuente: 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --ancho: 1180px;
+  --header-h: 72px;
+  --foco: var(--hoja);
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 12px);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--fuente);
+  font-optical-sizing: auto;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--tinta);
+  background: var(--blanco);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4 { line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
+h2 { font-size: clamp(1.9rem, 3.6vw, 3rem); font-weight: 750; font-stretch: 85%; }
+h3 { font-size: 1.25rem; font-weight: 700; font-stretch: 92%; }
+p { text-wrap: pretty; }
+ul, ol { padding: 0; list-style: none; }
+img, svg { max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+[hidden] { display: none !important; }
+
+:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; border-radius: 6px; }
+.site-header, .hero, .section--dark, .site-footer { --foco: var(--ambar); }
+
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.wrap { width: min(var(--ancho), 100% - 2.5rem); margin-inline: auto; }
+
+.skip-link {
+  position: absolute; left: 1rem; top: -4rem; z-index: 100;
+  background: var(--ambar); color: var(--bosque);
+  padding: .65rem 1rem; border-radius: 10px; font-weight: 700; text-decoration: none;
+}
+.skip-link:focus { top: 1rem; }
+
+.icon {
+  width: 1.2em; height: 1.2em; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.icon-lg { width: 1.75rem; height: 1.75rem; }
+
+/* ---------- Botones ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  padding: .95rem 1.6rem; border-radius: 12px; border: 1.5px solid transparent;
+  font-weight: 700; font-size: 1.02rem; line-height: 1.2; text-decoration: none;
+  transition: background-color .2s, border-color .2s, transform .2s;
+}
+.btn:active { transform: translateY(1px); }
+.btn--sm { padding: .6rem 1.1rem; font-size: .95rem; }
+.btn--block { width: 100%; }
+.btn--amber { background: var(--ambar); color: var(--bosque); }
+.btn--amber:hover { background: #FFCB5C; }
+.btn--ghost { border-color: rgba(255,255,255,.4); color: var(--sobre-oscuro); }
+.btn--ghost:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.7); }
+.btn--solid { background: var(--hoja); color: #fff; }
+.btn--solid:hover { background: #166A39; }
+.btn--ghost-light { border-color: var(--linea-fuerte); color: var(--tinta); background: #fff; }
+.btn--ghost-light:hover { border-color: var(--tinta-2); }
+
+/* ---------- Encabezado ---------- */
+.site-header {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(12, 42, 26, .96);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  backdrop-filter: saturate(1.4) blur(14px);
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  color: var(--sobre-oscuro);
+}
+.header-inner { display: flex; align-items: center; gap: 1.5rem; min-height: var(--header-h); }
+
+.brand { display: inline-flex; align-items: center; gap: .75rem; text-decoration: none; color: #fff; }
+.brand-mark {
+  display: grid; place-items: center; flex: none;
+  width: 42px; height: 42px; border-radius: 13px;
+  background: var(--ambar); color: var(--bosque);
+}
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+.brand-name { font-weight: 750; font-size: 1.15rem; letter-spacing: -.01em; }
+.brand-sub { font-size: .8rem; color: var(--sobre-oscuro-2); }
+
+.nav { margin-left: auto; }
+.nav ul { display: flex; gap: .25rem; }
+.nav a {
+  display: block; padding: .55rem .9rem; border-radius: 10px;
+  color: #DCE9DF; font-weight: 500; text-decoration: none; transition: background-color .2s, color .2s;
+}
+.nav a:hover { background: rgba(255,255,255,.09); color: #fff; }
+.only-mobile { display: none; }
+
+.menu-btn {
+  display: none; place-items: center;
+  width: 44px; height: 44px; border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.25); background: transparent; color: #fff;
+}
+
+@media (max-width: 879px) {
+  .header-cta { display: none; }
+  .menu-btn { display: inline-grid; margin-left: auto; }
+  .nav {
+    position: absolute; top: 100%; left: 0; right: 0; display: none;
+    background: var(--bosque); border-bottom: 1px solid rgba(255,255,255,.1);
+    padding: .5rem 1.25rem 1.25rem;
+  }
+  .nav.is-open { display: block; }
+  .nav ul { flex-direction: column; }
+  .nav a { padding: .85rem .5rem; font-size: 1.05rem; }
+  .only-mobile { display: block; }
+  .only-mobile a { color: var(--ambar); font-weight: 700; }
+}
+
+/* ---------- Portada ---------- */
+.hero {
+  position: relative; overflow: hidden;
+  background: var(--bosque); color: var(--sobre-oscuro);
+  padding: clamp(3rem, 7vw, 6rem) 0 clamp(4rem, 8vw, 7rem);
+}
+.hero-contours {
+  position: absolute; right: -18%; top: -12%;
+  width: 85%; max-width: 1100px; height: auto;
+  pointer-events: none; opacity: .6;
+}
+.hero-grid {
+  position: relative; display: grid; gap: 3.5rem; align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 980px) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 4.5rem; }
+}
+
+.hero h1 {
+  font-size: clamp(2.7rem, 5.8vw, 5rem);
+  font-weight: 800; font-stretch: 78%;
+  line-height: .98; letter-spacing: -.03em;
+  color: #fff;
+}
+.hero-lead {
+  margin-top: 1.5rem; max-width: 34rem;
+  font-size: 1.2rem; color: var(--sobre-oscuro-2);
+}
+.hero-actions { display: flex; flex-wrap: wrap; gap: .85rem; margin-top: 2.25rem; }
+.hero-points { display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; margin-top: 2.25rem; font-size: .95rem; color: var(--sobre-oscuro-2); }
+.hero-points li { display: inline-flex; align-items: center; gap: .5rem; }
+.hero-points .icon { color: var(--ambar); }
+
+.hero-visual { position: relative; }
+.map-card {
+  position: relative; padding: 10px; border-radius: 28px; background: #F4F7EE;
+  box-shadow: 0 40px 90px -30px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.14);
+}
+.map-card .map { display: block; width: 100%; height: auto; border-radius: 19px; }
+.map-tag {
+  position: absolute; top: 24px; left: 24px;
+  display: inline-flex; align-items: center; gap: .4rem;
+  padding: .4rem .85rem .4rem .65rem; border-radius: 999px;
+  background: #fff; color: var(--tinta); font-size: .85rem; font-weight: 650;
+  box-shadow: 0 6px 18px -6px rgba(12,42,26,.35);
+}
+.map-tag .icon { color: var(--hoja); }
+
+.float-report {
+  position: relative; z-index: 2;
+  width: min(300px, calc(100% - 2rem)); margin: -2.75rem 0 0 1rem;
+  padding: 1rem 1.1rem 1.1rem; border-radius: 18px;
+  background: #fff; color: var(--tinta);
+  box-shadow: 0 24px 50px -18px rgba(0,0,0,.55);
+  animation: pop .6s .9s cubic-bezier(.2, .9, .3, 1.15) both;
+}
+@media (min-width: 980px) {
+  .float-report { position: absolute; left: -2.5rem; bottom: 2.25rem; margin: 0; }
+}
+.fr-top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.fr-code { font-size: .8rem; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
+.fr-title { margin-top: .75rem; font-weight: 700; line-height: 1.25; font-size: 1.02rem; }
+.fr-meta { display: flex; align-items: center; gap: .35rem; margin: .35rem 0 .85rem; font-size: .88rem; color: var(--tinta-2); }
+
+@keyframes pop { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+@keyframes drop {
+  0%   { transform: translateY(-80px) scale(var(--pin-scale, 1)); opacity: 0; }
+  55%  { opacity: 1; }
+  100% { transform: translateY(0) scale(var(--pin-scale, 1)); opacity: 1; }
+}
+
+/* ---------- Secciones ---------- */
+.section { padding: clamp(3.5rem, 8vw, 6.5rem) 0; }
+.section--light { background: var(--papel); }
+.section--dark { background: var(--bosque); color: var(--sobre-oscuro); }
+
+.section-head { max-width: 42rem; margin-bottom: 2.25rem; }
+.section-head p { margin-top: .9rem; color: var(--tinta-2); font-size: 1.1rem; }
+.lead { margin-top: 1rem; font-size: 1.15rem; max-width: 34rem; }
+
+/* ---------- Etapas, insignias y progreso ---------- */
+.badge {
+  display: inline-flex; align-items: center; gap: .4rem;
+  padding: .22rem .65rem; border-radius: 999px;
+  font-size: .8rem; font-weight: 700; line-height: 1.3; white-space: nowrap;
+}
+.badge i { width: .5rem; height: .5rem; border-radius: 50%; background: currentColor; }
+.badge.is-recibido { background: #FDF0CF; color: #7A5200; }
+.badge.is-revision { background: #FBE3D0; color: #8A3F0C; }
+.badge.is-gestion  { background: #DCE8F7; color: #1F4E8C; }
+.badge.is-resuelto { background: #DDF0E2; color: #135A2F; }
+
+.progress { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.progress span { height: 6px; border-radius: 3px; background: #DCE5D6; }
+.progress span.on { background: var(--hoja); }
+
+/* ---------- Mapa interactivo ---------- */
+.filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.25rem; }
+.chip {
+  display: inline-flex; align-items: center; gap: .45rem;
+  padding: .55rem .95rem; border-radius: 999px;
+  border: 1.5px solid var(--linea-fuerte); background: #fff; color: var(--tinta);
+  font-weight: 600; font-size: .98rem; line-height: 1.2;
+  transition: background-color .2s, border-color .2s, color .2s;
+}
+.chip:hover { border-color: var(--tinta-2); }
+.chip[aria-pressed="true"] { background: var(--bosque); border-color: var(--bosque); color: #fff; }
+.chip-count {
+  min-width: 1.5rem; padding: .05rem .4rem; border-radius: 999px;
+  background: var(--hoja-suave); color: var(--bosque); font-size: .8rem; font-weight: 700; text-align: center;
+}
+.chip[aria-pressed="true"] .chip-count { background: rgba(255,255,255,.18); color: #fff; }
+.chip--sm { padding: .3rem .7rem; font-size: .88rem; font-variant-numeric: tabular-nums; }
+
+.map-layout { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 960px) {
+  .map-layout { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: start; }
+}
+
+.map-stage {
+  overflow: hidden; border-radius: 24px;
+  border: 1px solid var(--linea); background: #fff;
+}
+.map-stage .map { display: block; width: 100%; height: auto; }
+.map-legend {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.5rem;
+  padding: .8rem 1.1rem; border-top: 1px solid var(--linea); font-size: .85rem; color: var(--tinta-2);
+}
+.legend-list { display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; }
+.legend-list li { display: inline-flex; align-items: center; gap: .4rem; }
+.legend-list i { width: .7rem; height: .7rem; border-radius: 50%; }
+.noscript { padding: 1rem; }
+
+.map-label {
+  font-size: 12px; font-weight: 650; fill: #3E5A48;
+  paint-order: stroke; stroke: #F4F7EE; stroke-width: 4px; stroke-linejoin: round;
+  font-family: var(--fuente);
+}
+
+/* Pines */
+.pin .pin-inner {
+  transition: transform .18s ease;
+  transform-box: fill-box; transform-origin: 50% 100%;
+  transform: scale(var(--pin-scale, 1));
+}
+.pin-hit { fill: transparent; }
+.pin-body { stroke: #fff; stroke-width: 2.5; }
+.pin-dot { fill: #fff; }
+.pin-ground { fill: rgba(12,42,26,.22); }
+.pin-ring { fill: none; stroke: var(--bosque); stroke-width: 2; opacity: 0; }
+.pin.is-recibido .pin-body { fill: var(--st-recibido); }
+.pin.is-revision .pin-body { fill: var(--st-revision); }
+.pin.is-gestion  .pin-body { fill: var(--st-gestion); }
+.pin.is-resuelto .pin-body { fill: var(--st-resuelto); }
+
+.pin[role="button"] { cursor: pointer; outline: none; }
+.pin[role="button"]:hover .pin-inner,
+.pin.is-selected .pin-inner { transform: scale(calc(var(--pin-scale, 1) * 1.22)); }
+.pin.is-selected .pin-ring,
+.pin[role="button"]:focus-visible .pin-ring { opacity: 1; }
+.pin.is-off { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s, visibility 0s .2s; }
+.pin { transition: opacity .2s; }
+.pin.pin-drop .pin-inner { animation: drop .75s .3s cubic-bezier(.3, 1.35, .5, 1) both; }
+
+@media (min-width: 960px) {
+  .map-stage { position: sticky; top: calc(var(--header-h) + 1rem); }
+}
+
+@media (max-width: 640px) {
+  .map-stage, .map-card { --pin-scale: 1.55; }
+  .map-label { font-size: 17px; stroke-width: 5px; }
+}
+
+/* Panel lateral */
+.map-side { display: flex; flex-direction: column; gap: 1rem; }
+.detail {
+  padding: 1.25rem; border-radius: 20px; background: #fff; border: 1px solid var(--linea);
+}
+.detail-empty { display: flex; flex-direction: column; align-items: center; gap: .6rem; padding: 1.25rem .5rem; text-align: center; color: var(--tinta-2); }
+.detail-empty .icon { color: var(--hoja); }
+.detail-top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; font-size: .88rem; color: var(--tinta-2); }
+.detail-cat { display: inline-flex; align-items: center; gap: .4rem; font-weight: 650; color: var(--tinta); }
+.detail-cat .icon { color: var(--hoja); }
+.detail-code { font-variant-numeric: tabular-nums; }
+.detail-title { margin: .8rem 0 .6rem; font-size: 1.3rem; line-height: 1.2; }
+.detail-desc { margin: .8rem 0 1rem; color: var(--tinta-2); font-size: 1rem; }
+.detail-meta { display: grid; gap: .5rem; margin-bottom: 1.1rem; font-size: .95rem; }
+.detail-meta div { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: .5rem; border-bottom: 1px solid var(--linea); }
+.detail-meta dt { color: var(--tinta-2); }
+.detail-meta dd { font-weight: 650; text-align: right; }
+.progress-label { margin-top: .5rem; font-size: .85rem; color: var(--tinta-2); }
+
+.list-title { margin: .25rem 0 .6rem; font-weight: 650; font-size: .95rem; color: var(--tinta-2); }
+.report-list {
+  max-height: 280px; overflow: auto;
+  border: 1px solid var(--linea); border-radius: 20px; background: #fff;
+}
+.report-list li + li { border-top: 1px solid var(--linea); }
+.report-item {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: .8rem;
+  width: 100%; padding: .85rem 1rem; text-align: left;
+  border: 0; background: transparent; transition: background-color .15s;
+}
+.report-item:hover { background: var(--papel); }
+.report-item[aria-current="true"] { background: var(--hoja-suave); }
+.report-item:focus-visible { outline-offset: -3px; }
+.ri-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: var(--hoja-suave); color: var(--hoja); }
+.report-item[aria-current="true"] .ri-icon { background: #fff; }
+.ri-title { display: block; font-weight: 650; line-height: 1.25; }
+.ri-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; margin-top: .35rem; font-size: .85rem; color: var(--tinta-2); }
+.ri-empty { padding: 1.25rem; color: var(--tinta-2); }
+
+/* ---------- Cómo funciona ---------- */
+.steps { display: grid; gap: 2.25rem; grid-template-columns: minmax(0, 1fr); }
+.steps li { position: relative; padding-top: 3.4rem; }
+.step-num {
+  position: absolute; top: 0; left: 0;
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  background: var(--bosque); color: var(--ambar); font-weight: 800; font-size: 1.1rem;
+}
+.steps h3 { margin-bottom: .5rem; font-size: 1.35rem; }
+.steps p { color: var(--tinta-2); max-width: 22rem; }
+@media (min-width: 860px) {
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem; }
+  .steps li:not(:last-child)::after {
+    content: ""; position: absolute; top: 19px; left: 56px; right: -1.5rem; height: 2px;
+    background: repeating-linear-gradient(90deg, var(--linea-fuerte) 0 6px, transparent 6px 12px);
+  }
+}
+
+/* ---------- Formulario ---------- */
+.report-grid { display: grid; gap: 3rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 980px) {
+  .report-grid { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 4.5rem; align-items: start; }
+  .report-intro { position: sticky; top: calc(var(--header-h) + 2rem); }
+}
+.report-intro .lead { color: var(--sobre-oscuro-2); }
+.tips-title { margin: 2.25rem 0 1rem; font-size: 1.1rem; color: #fff; }
+.tips { display: grid; gap: 1rem; }
+.tips li { display: flex; align-items: flex-start; gap: .9rem; color: var(--sobre-oscuro-2); }
+.tips strong { color: #fff; font-weight: 650; }
+.tip-icon { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 12px; background: rgba(255,255,255,.08); color: var(--ambar); }
+.emergency {
+  display: flex; align-items: flex-start; gap: .65rem; margin-top: 2rem; padding: .9rem 1rem;
+  border-radius: 14px; border: 1px solid rgba(244,185,66,.45); color: var(--sobre-oscuro); font-size: .98rem;
+}
+.emergency .icon { margin-top: .2rem; color: var(--ambar); }
+
+.form-panel {
+  padding: clamp(1.25rem, 3vw, 2.25rem); border-radius: 28px;
+  background: #fff; color: var(--tinta);
+}
+.form-title { margin-bottom: 1.4rem; font-size: 1.5rem; }
+
+.field { min-width: 0; margin-bottom: 1.25rem; border: 0; padding: 0; }
+.field > label, .field > legend, .field .label { display: block; margin-bottom: .45rem; padding: 0; font-weight: 650; font-size: .98rem; }
+.opt { font-weight: 400; color: var(--tinta-2); }
+.field-row { display: grid; gap: 0 1.1rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 620px) { .field-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.field input[type="text"], .field input[type="email"], .field select, .field textarea {
+  width: 100%; padding: .8rem .95rem; border-radius: 12px;
+  border: 1.5px solid var(--linea-fuerte); background: #fff; line-height: 1.4;
+  transition: border-color .2s, box-shadow .2s;
+}
+.field textarea { resize: vertical; min-height: 7.5rem; }
+.field input:hover, .field select:hover, .field textarea:hover { border-color: var(--tinta-2); }
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: 2px solid transparent; border-color: var(--hoja); box-shadow: 0 0 0 4px rgba(27,122,67,.2);
+}
+.field [aria-invalid="true"] { border-color: var(--error); }
+.help { margin-top: .35rem; font-size: .85rem; color: var(--tinta-2); }
+.field-foot { display: flex; justify-content: space-between; gap: 1rem; }
+.counter { margin-left: auto; margin-top: .35rem; font-size: .85rem; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
+.field-error { margin-top: .35rem; font-size: .88rem; font-weight: 550; color: var(--error); }
+.field-error:empty { display: none; }
+
+.cat-grid { display: grid; gap: .6rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 620px) { .cat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.cat-tile { position: relative; display: block; margin: 0; }
+.cat-tile input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.cat-tile span {
+  height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 5.5rem; padding: .8rem .5rem; border-radius: 14px;
+  border: 1.5px solid var(--linea-fuerte); text-align: center; font-weight: 650; font-size: .9rem; line-height: 1.2;
+  transition: border-color .2s, background-color .2s, box-shadow .2s;
+}
+.cat-tile:hover span { border-color: var(--tinta-2); }
+.cat-tile input:checked + span { border-color: var(--hoja); background: var(--hoja-suave); box-shadow: inset 0 0 0 1px var(--hoja); }
+.cat-tile input:focus-visible + span { outline: 3px solid var(--hoja); outline-offset: 2px; }
+.cat-tile .icon { color: var(--hoja); }
+
+.file-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.field > label.file-label {
+  display: flex; align-items: center; gap: .6rem; margin: 0; padding: .8rem .95rem;
+  border-radius: 12px; border: 1.5px dashed var(--linea-fuerte); cursor: pointer;
+  color: var(--tinta-2); font-weight: 500; line-height: 1.4;
+  transition: border-color .2s, background-color .2s;
+}
+.file-label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.field > label.file-label:hover { border-color: var(--hoja); background: var(--papel); }
+.file-input:focus-visible + .file-label { outline: 3px solid var(--hoja); outline-offset: 2px; }
+.field > label.file-label.has-file { border-style: solid; border-color: var(--hoja); color: var(--tinta); }
+.field .file-input[aria-invalid="true"] + .file-label { border-color: var(--error); }
+
+.form-done { text-align: center; padding: 1rem 0; }
+.done-icon { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--hoja-suave); color: var(--hoja); }
+.form-done h3 { margin: 1.1rem 0 .4rem; font-size: 1.6rem; }
+.form-done h3:focus { outline: none; }
+.form-done p { color: var(--tinta-2); }
+.form-done .done-code {
+  margin: 1.25rem auto; padding: .8rem 1.2rem; width: fit-content; max-width: 100%;
+  border-radius: 14px; background: var(--papel); border: 1px dashed var(--linea-fuerte);
+  font-size: 1.6rem; font-weight: 750; letter-spacing: .02em; color: var(--tinta); font-variant-numeric: tabular-nums;
+}
+.done-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .7rem; }
+.done-links { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.5rem; margin-top: 1.25rem; }
+.link-btn { border: 0; background: none; padding: .25rem; color: var(--hoja); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+.link-btn:hover { color: var(--bosque); }
+
+/* ---------- Seguimiento y resumen ---------- */
+.track-grid { display: grid; gap: 3rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 980px) { .track-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 4rem; align-items: start; } }
+.track .lead { color: var(--tinta-2); }
+.track-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem; margin-top: 1.75rem; }
+.track-form .btn { min-height: 3.25rem; }
+.track-field { flex: 1 1 14rem; }
+.track-field label { display: block; margin-bottom: .45rem; font-weight: 650; font-size: .98rem; }
+.track-field input {
+  width: 100%; min-height: 3.25rem; padding: .85rem 1rem; border-radius: 12px; border: 1.5px solid var(--linea-fuerte);
+  background: #fff; font-variant-numeric: tabular-nums; transition: border-color .2s, box-shadow .2s;
+}
+.track-field input:focus { outline: 2px solid transparent; border-color: var(--hoja); box-shadow: 0 0 0 4px rgba(27,122,67,.2); }
+.examples { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 1rem; font-size: .92rem; color: var(--tinta-2); }
+
+.track-result { margin-top: 1.75rem; }
+.result-card { padding: 1.4rem; border-radius: 20px; border: 1px solid var(--linea); background: #fff; }
+.result-card:empty { display: none; }
+.result-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; color: var(--tinta-2); font-size: .9rem; }
+.result-title { margin: .6rem 0 .25rem; font-size: 1.35rem; line-height: 1.2; }
+.result-meta { color: var(--tinta-2); font-size: .95rem; }
+.result-msg { display: flex; align-items: flex-start; gap: .65rem; }
+.result-msg .icon { margin-top: .2rem; color: var(--error); }
+
+.timeline { position: relative; display: grid; gap: 1.2rem; margin-top: 1.5rem; }
+.timeline li { position: relative; padding: 0 0 0 2.9rem; }
+.timeline li::before {
+  content: ""; position: absolute; left: 13px; top: 30px; bottom: -1.2rem; width: 2px; background: var(--linea);
+}
+.timeline li:last-child::before { display: none; }
+.timeline li.is-done::before { background: var(--hoja); }
+.tl-dot {
+  position: absolute; left: 0; top: 0; display: grid; place-items: center;
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid var(--linea-fuerte); background: #fff; color: #fff;
+}
+.tl-dot .icon { width: 1rem; height: 1rem; stroke-width: 2.4; }
+.timeline li.is-done .tl-dot { background: var(--hoja); border-color: var(--hoja); }
+.timeline li.is-current .tl-dot { background: var(--ambar); border-color: var(--ambar); box-shadow: 0 0 0 5px rgba(244,185,66,.3); }
+.tl-title { font-weight: 700; line-height: 1.3; }
+.timeline li.is-todo .tl-title { color: var(--tinta-2); font-weight: 600; }
+.tl-text { font-size: .95rem; color: var(--tinta-2); }
+
+.summary { padding: clamp(1.25rem, 3vw, 2rem); border-radius: 24px; background: var(--papel); border: 1px solid var(--linea); }
+.summary-note { margin: .4rem 0 1.25rem; font-size: .88rem; color: var(--tinta-2); }
+.figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--linea); }
+.figures dt { font-size: .88rem; color: var(--tinta-2); }
+.figures dd { font-size: 2.1rem; font-weight: 800; font-stretch: 80%; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.summary-sub { margin: 1.5rem 0 .75rem; font-size: 1rem; font-weight: 700; }
+
+.stack { display: flex; gap: 3px; height: 14px; border-radius: 8px; overflow: hidden; background: var(--linea); }
+.stack span { display: block; min-width: 6px; transition: flex-grow .4s; }
+.stack-legend { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin-top: .75rem; font-size: .88rem; color: var(--tinta-2); }
+.stack-legend li { display: inline-flex; align-items: center; gap: .4rem; }
+.stack-legend i { width: .7rem; height: .7rem; border-radius: 50%; }
+
+.bars { display: grid; gap: .8rem; }
+.bar-row { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) 1.5rem; align-items: center; gap: .75rem; font-size: .95rem; }
+.bar-label { display: inline-flex; align-items: center; gap: .5rem; font-weight: 600; }
+.bar-label .icon { color: var(--hoja); }
+.bar-track { height: 10px; border-radius: 6px; background: var(--linea); overflow: hidden; }
+.bar-fill { display: block; height: 100%; width: var(--v, 0%); border-radius: 6px; background: var(--hoja); transition: width .4s; }
+.bar-num { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) { .bar-row { grid-template-columns: minmax(0, 1fr) 1.5rem; } .bar-track { grid-column: 1 / -1; grid-row: 2; } }
+
+/* ---------- Preguntas frecuentes ---------- */
+.faq-grid { display: grid; gap: 2rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) {
+  .faq-grid { grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: 4rem; align-items: start; }
+  .faq-grid .section-head { position: sticky; top: calc(var(--header-h) + 2rem); margin-bottom: 0; }
+}
+.faq details { border-bottom: 1px solid var(--linea-fuerte); }
+.faq details:first-child { border-top: 1px solid var(--linea-fuerte); }
+.faq summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 1.2rem 0; cursor: pointer; list-style: none; font-weight: 650; font-size: 1.12rem; line-height: 1.3;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after {
+  content: ""; flex: none; width: .7rem; height: .7rem; margin-right: .3rem;
+  border-right: 2px solid var(--hoja); border-bottom: 2px solid var(--hoja);
+  transform: rotate(45deg); transition: transform .2s;
+}
+.faq details[open] summary::after { transform: rotate(-135deg); }
+.faq details p { padding: 0 2rem 1.3rem 0; color: var(--tinta-2); max-width: 38rem; }
+
+/* ---------- Pie ---------- */
+.site-footer { background: var(--bosque-3); color: var(--sobre-oscuro-2); padding: clamp(3rem, 6vw, 4.5rem) 0 2rem; }
+.footer-grid { display: grid; gap: 2.5rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 560px) { .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .footer-grid { grid-template-columns: 1.5fr 1fr 1fr 1.3fr; gap: 3rem; } }
+.footer-brand p { margin-top: 1.1rem; max-width: 22rem; }
+.footer-title { margin-bottom: .9rem; font-size: 1rem; font-weight: 700; letter-spacing: 0; color: #fff; }
+.site-footer ul { display: grid; gap: .55rem; }
+.site-footer li a { text-decoration: none; }
+.site-footer li a:hover { color: var(--ambar); text-decoration: underline; text-underline-offset: 3px; }
+.footer-bottom {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem;
+  margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,.1); font-size: .9rem;
+}
+
+/* ---------- Movimiento reducido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- Sesión y panel de administración ---------- */
+.mq-dialog {
+  width: min(440px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 0;
+  border-radius: 22px; background: var(--blanco); color: var(--tinta); overflow: auto;
+  box-shadow: 0 30px 80px rgba(7, 28, 17, .35);
+}
+.mq-dialog--ancho { width: min(1040px, calc(100% - 24px)); }
+.mq-dialog::backdrop { background: rgba(7, 28, 17, .6); backdrop-filter: blur(3px); }
+.mq-dialog__in { padding: clamp(20px, 4vw, 32px); }
+.mq-dialog h2 { margin: 0 0 16px; padding-right: 48px; font-size: 1.7rem; line-height: 1.1; color: var(--bosque); }
+.mq-cerrar {
+  float: right; width: 44px; height: 44px; margin: -8px -8px 0 0; border: 0; border-radius: 50%;
+  background: var(--hoja-suave); color: var(--bosque); font-size: 1.6rem; line-height: 1; cursor: pointer;
+}
+.mq-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.mq-tabs button, .mq-mini {
+  min-height: 44px; padding: 0 18px; border: 1.5px solid var(--linea); border-radius: 999px;
+  background: transparent; color: var(--bosque); font: inherit; font-weight: 600; cursor: pointer;
+}
+.mq-tabs button[aria-pressed="true"] { background: var(--bosque); border-color: var(--bosque); color: var(--blanco); }
+.mq-form { display: grid; gap: 14px; }
+.mq-form[hidden], .mq-dialog [hidden] { display: none !important; }
+.mq-form label { display: grid; gap: 6px; font-weight: 600; font-size: .95rem; }
+.mq-form input {
+  min-height: 50px; padding: 0 16px; border: 1.5px solid var(--linea); border-radius: 12px;
+  background: var(--papel); font: inherit; font-weight: 400; color: var(--tinta);
+}
+.mq-form input:focus-visible { outline: 3px solid var(--hoja); outline-offset: 1px; background: var(--blanco); }
+.mq-boton {
+  min-height: 52px; border: 0; border-radius: 999px; background: var(--bosque); color: var(--blanco);
+  font: inherit; font-weight: 700; cursor: pointer;
+}
+.mq-boton:hover { background: var(--hoja); }
+.mq-boton:disabled { opacity: .6; cursor: wait; }
+.mq-error { margin-bottom: 14px; padding: 12px 16px; border-radius: 12px; background: #fde8e6; color: #8a1c13; font-weight: 600; }
+.mq-nota { margin-top: 14px; font-size: .85rem; color: var(--tinta-2); }
+
+.mq-resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 18px; }
+.mq-resumen div { display: flex; flex-direction: column-reverse; padding: 12px 16px; border: 1px solid var(--linea); border-radius: 14px; }
+.mq-resumen dd { margin: 0; font-size: 1.8rem; font-weight: 800; line-height: 1.1; color: var(--bosque); }
+.mq-resumen dt { font-size: .85rem; color: var(--tinta-2); }
+.mq-tabla-wrap { overflow-x: auto; border: 1px solid var(--linea); border-radius: 14px; }
+.mq-tabla-wrap table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: .93rem; }
+.mq-tabla-wrap th, .mq-tabla-wrap td { padding: 10px 14px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--linea); }
+.mq-tabla-wrap th { background: var(--hoja-suave); font-size: .82rem; color: var(--bosque); }
+.mq-tabla-wrap tr:last-child td { border-bottom: 0; }
+.mq-tabla-wrap small { color: var(--tinta-2); }
+.mq-ok { color: var(--hoja); font-weight: 600; }
+.mq-mal { color: var(--error); font-weight: 600; }
+.mq-acciones { display: flex; flex-wrap: wrap; gap: 6px; }
+.mq-mini { min-height: 36px; padding: 0 12px; font-size: .82rem; }
+.mq-mini:hover { background: var(--hoja-suave); }
+.mq-mini--peligro { color: var(--error); border-color: #e7b9b4; }
+.mq-tabla-wrap select { min-height: 38px; padding: 0 8px; border: 1.5px solid var(--linea); border-radius: 10px; font: inherit; background: var(--blanco); }
+
+</style>
+</head>
+<body>
+
+  <!-- ========== Iconos y mapa base (se reutilizan con <use>) ========== -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-huecos" viewBox="0 0 24 24"><path d="M8 3L4 21M16 3l4 18M12 5v3M12 11v3M12 17v3"/></symbol>
+    <symbol id="i-basuras" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-seguridad" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.5-3 7.5-7 9.5-4-2-7-5-7-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></symbol>
+    <symbol id="i-servicios" viewBox="0 0 24 24"><path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 1 1 13 0c0 5.3-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.6-3.8 3.4-6 7-6s6.4 2.2 7 6"/></symbol>
+    <symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 4L7 20M17 4l-2 16M4 9h16M3.5 15h16"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v5M12 16.2v.3"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+
+    <!-- Esquema ilustrativo del municipio (no está a escala) -->
+    <symbol id="map-base" viewBox="0 0 600 460">
+      <defs>
+        <pattern id="p-blocks" width="84" height="64" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+          <rect x="6" y="6" width="72" height="52" rx="9" fill="#D5E6CA"/>
+        </pattern>
+        <pattern id="p-ind" width="120" height="90" patternUnits="userSpaceOnUse">
+          <rect x="6" y="6" width="108" height="78" rx="6" fill="#D9DECF"/>
+        </pattern>
+      </defs>
+      <rect width="600" height="460" fill="#F4F7EE"/>
+      <rect width="600" height="460" fill="url(#p-blocks)"/>
+      <!-- zona industrial -->
+      <rect x="415" y="125" width="185" height="285" fill="#F4F7EE"/>
+      <rect x="415" y="125" width="185" height="285" fill="url(#p-ind)"/>
+      <!-- parques -->
+      <rect x="52" y="150" width="86" height="58" rx="16" fill="#A9D19A"/>
+      <rect x="372" y="296" width="58" height="44" rx="14" fill="#A9D19A"/>
+      <!-- vías -->
+      <path d="M120 60C150 180 190 330 240 470" fill="none" stroke="#fff" stroke-width="10"/>
+      <path d="M400 60C410 200 380 330 400 470" fill="none" stroke="#fff" stroke-width="9"/>
+      <path d="M-10 410C150 380 250 300 330 240S520 120 610 100" fill="none" stroke="#fff" stroke-width="17"/>
+      <path d="M-10 410C150 380 250 300 330 240S520 120 610 100" fill="none" stroke="#F4B942" stroke-width="2" stroke-dasharray="10 8"/>
+      <path d="M0 262L600 334" fill="none" stroke="#8FA898" stroke-width="2.5" stroke-dasharray="3 7"/>
+      <!-- río -->
+      <path d="M0 0H600V52C520 84 470 30 380 58 290 88 230 108 150 72 90 46 40 60 0 84Z" fill="#BCDCE0"/>
+      <path d="M600 52C520 84 470 30 380 58 290 88 230 108 150 72 90 46 40 60 0 84" fill="none" stroke="#9CC8CE" stroke-width="2"/>
+      <!-- nombres de zonas -->
+      <text class="map-label" x="300" y="254" text-anchor="middle">Centro</text>
+      <text class="map-label" x="272" y="134" text-anchor="middle">Norte</text>
+      <text class="map-label" x="300" y="436" text-anchor="middle">Sur</text>
+      <text class="map-label" x="62" y="356" text-anchor="middle">Occidente</text>
+      <text class="map-label" x="508" y="148" text-anchor="middle">Zona industrial</text>
+    </symbol>
+  </svg>
+
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <!-- ========== Encabezado ========== -->
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#inicio" aria-label="Mosquera Participa, ir al inicio">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="icon icon-lg"><use href="#i-pin"/></svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Mosquera Participa</span>
+          <span class="brand-sub">Información territorial</span>
+        </span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Principal">
+        <ul>
+          <li><a href="#inicio">Inicio</a></li>
+          <li><a href="#mapa">Mapa</a></li>
+          <li><a href="#como-funciona">Cómo funciona</a></li>
+          <li><a href="#seguimiento">Seguimiento</a></li>
+          <li><a href="#contacto">Contacto</a></li>
+          <li><a href="#" id="nav-sesion">Ingresar</a></li>
+          <li class="only-mobile"><a href="#reportar">Reportar un problema</a></li>
+        </ul>
+      </nav>
+
+      <a class="btn btn--amber btn--sm header-cta" href="#reportar">Reportar</a>
+      <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Abrir menú">
+        <svg class="icon" data-open><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="contenido">
+
+    <!-- ========== Portada ========== -->
+    <section class="hero" id="inicio">
+      <svg class="hero-contours" viewBox="-400 -300 800 600" aria-hidden="true" focusable="false">
+        <defs>
+          <path id="blob" vector-effect="non-scaling-stroke" d="M-150 -30C-160 -90 -110 -120 -60 -110 -20 -160 60 -150 90 -100 150 -110 170 -30 140 20 170 80 110 130 50 115 10 160 -70 150 -80 100 -140 100 -170 40 -150 -30Z"/>
+        </defs>
+        <g fill="none" stroke="#3B9A62" stroke-width="1.2">
+          <use href="#blob" transform="rotate(0) scale(.5)" opacity=".9"/>
+          <use href="#blob" transform="rotate(5) scale(.8)" opacity=".85"/>
+          <use href="#blob" transform="rotate(9) scale(1.1)" opacity=".8"/>
+          <use href="#blob" transform="rotate(14) scale(1.45)" opacity=".7"/>
+          <use href="#blob" transform="rotate(18) scale(1.8)" opacity=".6"/>
+          <use href="#blob" transform="rotate(23) scale(2.2)" opacity=".5"/>
+          <use href="#blob" transform="rotate(27) scale(2.65)" opacity=".4"/>
+          <use href="#blob" transform="rotate(32) scale(3.1)" opacity=".3"/>
+        </g>
+      </svg>
+
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1>Cuéntanos qué arreglar en Mosquera.</h1>
+          <p class="hero-lead">
+            Marca el problema en el mapa, recibe un código y mira en qué etapa va hasta que se resuelva.
+            Sin filas y sin crear una cuenta.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn--amber" href="#reportar">Reportar un problema</a>
+            <a class="btn btn--ghost" href="#mapa">Explorar el mapa</a>
+          </div>
+          <ul class="hero-points">
+            <li><svg class="icon"><use href="#i-user"/></svg>No necesitas cuenta</li>
+            <li><svg class="icon"><use href="#i-hash"/></svg>Recibes un código de seguimiento</li>
+            <li><svg class="icon"><use href="#i-camera"/></svg>Puedes adjuntar una foto</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual">
+          <div class="map-card">
+            <svg class="map" viewBox="0 0 600 460" role="img" aria-label="Esquema ilustrativo de Mosquera con varios reportes marcados">
+              <use href="#map-base" width="600" height="460"/>
+              <g id="hero-pins"></g>
+            </svg>
+            <span class="map-tag"><svg class="icon"><use href="#i-pin"/></svg>Mosquera, Cundinamarca</span>
+          </div>
+
+          <div class="float-report" role="group" aria-label="Ejemplo de un reporte en seguimiento">
+            <div class="fr-top">
+              <span class="badge is-gestion"><i aria-hidden="true"></i>En gestión</span>
+              <span class="fr-code">MQ-2026-0142</span>
+            </div>
+            <p class="fr-title">Hueco en la calzada de la vía principal</p>
+            <p class="fr-meta"><svg class="icon"><use href="#i-pin"/></svg>Centro, hace 2 días</p>
+            <div class="progress" aria-hidden="true"><span class="on"></span><span class="on"></span><span class="on"></span><span></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== Mapa interactivo ========== -->
+    <section class="section section--light" id="mapa">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Mira qué está pasando en tu zona</h2>
+          <p>Filtra por tipo de problema y toca un punto del mapa para ver en qué etapa va y quién lo atiende.</p>
+        </div>
+
+        <div class="filters" id="filters" role="group" aria-label="Filtrar por tipo de problema"></div>
+
+        <div class="map-layout">
+          <div class="map-stage">
+            <svg class="map" viewBox="0 0 600 460" role="group" aria-label="Mapa esquemático de Mosquera con los reportes">
+              <use href="#map-base" width="600" height="460"/>
+              <g id="pins"></g>
+            </svg>
+            <noscript><p class="noscript">Activa JavaScript para usar el mapa interactivo.</p></noscript>
+            <div class="map-legend">
+              <ul class="legend-list" id="legend"></ul>
+              <span class="legend-note">Esquema ilustrativo, no está a escala.</span>
+            </div>
+          </div>
+
+          <div class="map-side">
+            <div class="detail" id="detail" aria-live="polite"></div>
+            <div class="list-block">
+              <p class="list-title" id="map-count" aria-live="polite"></p>
+              <ul class="report-list" id="report-list" aria-label="Lista de reportes"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== Cómo funciona ========== -->
+    <section class="section" id="como-funciona">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Del reporte a la solución, en tres pasos</h2>
+        </div>
+        <ol class="steps">
+          <li>
+            <span class="step-num" aria-hidden="true">1</span>
+            <h3>Cuéntanos qué pasa</h3>
+            <p>Elige el tipo de problema, marca la zona y describe lo que viste. Puedes sumar una foto.</p>
+          </li>
+          <li>
+            <span class="step-num" aria-hidden="true">2</span>
+            <h3>Lo revisamos y lo asignamos</h3>
+            <p>Verificamos los datos y lo enviamos a la dependencia que debe resolverlo.</p>
+          </li>
+          <li>
+            <span class="step-num" aria-hidden="true">3</span>
+            <h3>Sigues el avance</h3>
+            <p>Con tu código consultas en qué etapa va, desde que se recibe hasta que se cierra.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ========== Formulario de reporte ========== -->
+    <section class="section section--dark" id="reportar">
+      <div class="wrap report-grid">
+        <div class="report-intro">
+          <h2>Reporta en menos de un minuto</h2>
+          <p class="lead">No necesitas crear una cuenta. Al enviar, recibes un código para seguir tu reporte.</p>
+
+          <h3 class="tips-title">Un buen reporte incluye</h3>
+          <ul class="tips">
+            <li>
+              <span class="tip-icon"><svg class="icon"><use href="#i-pin"/></svg></span>
+              <span><strong>Dónde está.</strong> Una dirección o un punto de referencia conocido.</span>
+            </li>
+            <li>
+              <span class="tip-icon"><svg class="icon"><use href="#i-note"/></svg></span>
+              <span><strong>Qué pasa.</strong> Describe el problema y a cuántas personas afecta.</span>
+            </li>
+            <li>
+              <span class="tip-icon"><svg class="icon"><use href="#i-camera"/></svg></span>
+              <span><strong>Una foto, si puedes.</strong> Ayuda a verificarlo más rápido.</span>
+            </li>
+          </ul>
+
+          <p class="emergency">
+            <svg class="icon"><use href="#i-alert"/></svg>
+            <span>Si es una emergencia, no uses este formulario: llama a la línea 123.</span>
+          </p>
+        </div>
+
+        <div class="form-panel">
+          <form id="report-form" novalidate>
+            <h3 class="form-title">Nuevo reporte</h3>
+
+            <fieldset class="field" aria-describedby="err-cat">
+              <legend>¿Qué tipo de problema es?</legend>
+              <div class="cat-grid">
+                <label class="cat-tile">
+                  <input type="radio" name="cat" value="huecos" data-field="cat">
+                  <span><svg class="icon icon-lg"><use href="#i-huecos"/></svg>Huecos</span>
+                </label>
+                <label class="cat-tile">
+                  <input type="radio" name="cat" value="basuras" data-field="cat">
+                  <span><svg class="icon icon-lg"><use href="#i-basuras"/></svg>Basuras</span>
+                </label>
+                <label class="cat-tile">
+                  <input type="radio" name="cat" value="seguridad" data-field="cat">
+                  <span><svg class="icon icon-lg"><use href="#i-seguridad"/></svg>Seguridad</span>
+                </label>
+                <label class="cat-tile">
+                  <input type="radio" name="cat" value="servicios" data-field="cat">
+                  <span><svg class="icon icon-lg"><use href="#i-servicios"/></svg>Servicios públicos</span>
+                </label>
+              </div>
+              <p class="field-error" id="err-cat" role="alert"></p>
+            </fieldset>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="zona">Zona</label>
+                <select id="zona" name="zona" data-field="zona" aria-describedby="err-zona">
+                  <option value="">Selecciona una zona</option>
+                  <option value="centro">Centro</option>
+                  <option value="norte">Norte</option>
+                  <option value="sur">Sur</option>
+                  <option value="occidente">Occidente</option>
+                  <option value="industrial">Zona industrial</option>
+                </select>
+                <p class="field-error" id="err-zona" role="alert"></p>
+              </div>
+              <div class="field">
+                <label for="ref">Referencia <span class="opt">(opcional)</span></label>
+                <input id="ref" name="ref" type="text" maxlength="120" placeholder="Ej.: frente al parque" autocomplete="off">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="desc">Describe el problema</label>
+              <textarea id="desc" name="desc" data-field="desc" rows="4" maxlength="500" aria-describedby="err-desc desc-count" placeholder="Qué viste, desde cuándo y a quién afecta."></textarea>
+              <div class="field-foot">
+                <p class="field-error" id="err-desc" role="alert"></p>
+                <span class="counter" id="desc-count">0 de 500</span>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <span class="label" id="foto-label">Foto <span class="opt">(opcional)</span></span>
+                <input class="file-input" id="foto" name="foto" type="file" accept="image/*" data-field="foto" aria-labelledby="foto-label" aria-describedby="err-foto">
+                <label class="file-label" for="foto">
+                  <svg class="icon"><use href="#i-camera"/></svg>
+                  <span id="foto-name">Adjuntar una foto</span>
+                </label>
+                <p class="field-error" id="err-foto" role="alert"></p>
+              </div>
+              <div class="field">
+                <label for="email">Correo <span class="opt">(opcional)</span></label>
+                <input id="email" name="email" type="email" data-field="email" placeholder="nombre@correo.com" autocomplete="email" aria-describedby="err-email email-help">
+                <p class="help" id="email-help">Para avisarte cuando cambie el estado.</p>
+                <p class="field-error" id="err-email" role="alert"></p>
+              </div>
+            </div>
+
+            <button class="btn btn--solid btn--block" type="submit">Enviar reporte</button>
+          </form>
+
+          <div class="form-done" id="form-done" hidden>
+            <span class="done-icon"><svg class="icon icon-lg"><use href="#i-check"/></svg></span>
+            <h3 tabindex="-1" id="done-title">Reporte enviado</h3>
+            <p>Guarda este código para consultar el estado de tu reporte.</p>
+            <p class="done-code" id="done-code"></p>
+            <div class="done-actions">
+              <button class="btn btn--ghost-light" type="button" id="copy-code"><svg class="icon"><use href="#i-copy"/></svg><span>Copiar código</span></button>
+              <button class="btn btn--solid" type="button" id="see-on-map">Ver en el mapa</button>
+            </div>
+            <div class="done-links">
+              <button class="link-btn" type="button" id="see-track">Consultar su estado</button>
+              <button class="link-btn" type="button" id="new-report">Hacer otro reporte</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== Seguimiento y resumen ========== -->
+    <section class="section" id="seguimiento">
+      <div class="wrap track-grid">
+        <div class="track">
+          <h2>Consulta el estado de tu reporte</h2>
+          <p class="lead">Escribe el código que recibiste al enviarlo.</p>
+
+          <form class="track-form" id="track-form" novalidate>
+            <div class="track-field">
+              <label for="code">Código de seguimiento</label>
+              <input id="code" name="code" type="text" placeholder="MQ-2026-0142" autocomplete="off" spellcheck="false">
+            </div>
+            <button class="btn btn--solid" type="submit"><svg class="icon"><use href="#i-search"/></svg>Consultar</button>
+          </form>
+
+          <p class="examples">
+            Prueba con un ejemplo:
+            <button class="chip chip--sm" type="button" data-example="MQ-2026-0142">MQ-2026-0142</button>
+            <button class="chip chip--sm" type="button" data-example="MQ-2026-0139">MQ-2026-0139</button>
+            <button class="chip chip--sm" type="button" data-example="MQ-2026-0155">MQ-2026-0155</button>
+          </p>
+
+          <div class="track-result" id="track-result" aria-live="polite"></div>
+        </div>
+
+        <aside class="summary" aria-labelledby="sum-title">
+          <h3 id="sum-title">Resumen de reportes</h3>
+          <p class="summary-note">Datos de demostración. Se actualizan cuando envías un reporte.</p>
+
+          <dl class="figures">
+            <div><dt>En el mapa</dt><dd id="sum-total">0</dd></div>
+            <div><dt>Resueltos</dt><dd id="sum-resolved">0 %</dd></div>
+            <div><dt>En proceso</dt><dd id="sum-active">0</dd></div>
+          </dl>
+
+          <h4 class="summary-sub">Por etapa</h4>
+          <div class="stack" id="status-bar" role="img" aria-label="Distribución de reportes por etapa"></div>
+          <ul class="stack-legend" id="status-legend"></ul>
+
+          <h4 class="summary-sub">Por tipo de problema</h4>
+          <ul class="bars" id="cat-bars"></ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ========== Preguntas frecuentes ========== -->
+    <section class="section section--light" id="preguntas">
+      <div class="wrap faq-grid">
+        <div class="section-head">
+          <h2>Preguntas frecuentes</h2>
+          <p>Lo que más nos preguntan antes de reportar.</p>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>¿Necesito una cuenta para reportar?</summary>
+            <p>No. Solo describes el problema y eliges la zona. El correo es opcional y lo usamos para avisarte cuando cambie el estado.</p>
+          </details>
+          <details>
+            <summary>¿Cuánto tarda en resolverse un reporte?</summary>
+            <p>Depende del tipo de problema y de la dependencia responsable. Lo que siempre puedes ver es en qué etapa va: recibido, en revisión, en gestión o resuelto.</p>
+          </details>
+          <details>
+            <summary>¿Qué pasa con mi foto y mis datos?</summary>
+            <p>La foto se usa solo para verificar el reporte. Tus datos de contacto no se muestran en el mapa público.</p>
+          </details>
+          <details>
+            <summary>¿Puedo reportar algo que está fuera de Mosquera?</summary>
+            <p>No. Si el problema está en otro municipio, debe reportarse ante su administración local. Revisamos cada reporte y te avisamos si hay que redirigirlo.</p>
+          </details>
+          <details>
+            <summary>¿Qué hago si es una emergencia?</summary>
+            <p>Llama a la línea 123. Esta plataforma no atiende emergencias en tiempo real.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== Pie de página ========== -->
+  <footer class="site-footer" id="contacto">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#inicio" aria-label="Mosquera Participa, ir al inicio">
+            <span class="brand-mark" aria-hidden="true"><svg class="icon icon-lg"><use href="#i-pin"/></svg></span>
+            <span class="brand-text">
+              <span class="brand-name">Mosquera Participa</span>
+              <span class="brand-sub">Información territorial</span>
+            </span>
+          </a>
+          <p>Plataforma ciudadana para reportar y seguir los problemas del municipio.</p>
+        </div>
+
+        <nav aria-label="Plataforma">
+          <h2 class="footer-title">Plataforma</h2>
+          <ul>
+            <li><a href="#inicio">Inicio</a></li>
+            <li><a href="#mapa">Mapa</a></li>
+            <li><a href="#reportar">Reportar</a></li>
+            <li><a href="#seguimiento">Seguimiento</a></li>
+          </ul>
+        </nav>
+
+        <nav aria-label="Ayuda">
+          <h2 class="footer-title">Ayuda</h2>
+          <ul>
+            <li><a href="#como-funciona">Cómo funciona</a></li>
+            <li><a href="#preguntas">Preguntas frecuentes</a></li>
+            <li><a href="#">Política de datos</a></li>
+          </ul>
+        </nav>
+
+        <div>
+          <h2 class="footer-title">Contacto</h2>
+          <ul>
+            <li>contacto@mosqueraparticipa.example</li>
+            <li>Mosquera, Cundinamarca</li>
+            <li>Emergencias: línea 123</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>© 2026 Mosquera Participa</p>
+        <p>Proyecto formativo del SENA, Tecnología en Análisis y Desarrollo de Software.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========== Inicio de sesión ========== -->
+  <dialog class="mq-dialog" id="dlg-auth" aria-labelledby="auth-titulo">
+    <div class="mq-dialog__in">
+      <button class="mq-cerrar" type="button" data-cerrar aria-label="Cerrar">&times;</button>
+      <h2 id="auth-titulo">Ingresa a tu cuenta</h2>
+      <div class="mq-tabs">
+        <button type="button" id="tab-login" aria-pressed="true">Ingresar</button>
+        <button type="button" id="tab-registro" aria-pressed="false">Crear cuenta</button>
+      </div>
+      <p class="mq-error" id="auth-msg" role="alert" hidden></p>
+
+      <form class="mq-form" id="form-login">
+        <label>Correo <input type="email" name="correo" autocomplete="email" required maxlength="120"></label>
+        <label>Contraseña <input type="password" name="clave" autocomplete="current-password" required maxlength="100"></label>
+        <button class="mq-boton" type="submit">Ingresar</button>
+      </form>
+
+      <form class="mq-form" id="form-registro" hidden>
+        <label>Nombre completo <input type="text" name="nombre" autocomplete="name" required maxlength="80"></label>
+        <label>Correo <input type="email" name="correo" autocomplete="email" required maxlength="120"></label>
+        <label>Contraseña (mínimo 8 caracteres) <input type="password" name="clave" autocomplete="new-password" required minlength="8" maxlength="100"></label>
+        <button class="mq-boton" type="submit">Crear cuenta</button>
+      </form>
+      <p class="mq-nota">La primera cuenta creada en este navegador es la de administración.</p>
+    </div>
+  </dialog>
+
+  <!-- ========== Panel de administración ========== -->
+  <dialog class="mq-dialog mq-dialog--ancho" id="dlg-admin" aria-labelledby="admin-titulo">
+    <div class="mq-dialog__in">
+      <button class="mq-cerrar" type="button" data-cerrar aria-label="Cerrar">&times;</button>
+      <h2 id="admin-titulo">Panel de administración</h2>
+      <dl class="mq-resumen">
+        <div><dt>Usuarios</dt><dd id="n-usuarios">0</dd></div>
+        <div><dt>Cuentas activas</dt><dd id="n-activos">0</dd></div>
+        <div><dt>Ingresos exitosos</dt><dd id="n-ingresos">0</dd></div>
+        <div><dt>Intentos fallidos</dt><dd id="n-fallidos">0</dd></div>
+      </dl>
+      <div class="mq-tabs">
+        <button type="button" data-vista="usuarios" aria-pressed="true">Usuarios</button>
+        <button type="button" data-vista="accesos" aria-pressed="false">Quién ha entrado</button>
+        <button type="button" data-vista="reportes" aria-pressed="false">Reportes</button>
+        <button type="button" id="csv">Descargar accesos (CSV)</button>
+      </div>
+      <p class="mq-error" id="admin-msg" role="alert" hidden></p>
+
+      <div class="mq-tabla-wrap" id="v-usuarios">
+        <table>
+          <thead><tr><th>Usuario</th><th>Rol</th><th>Estado</th><th>Último ingreso</th><th>Ingresos</th><th>Acciones</th></tr></thead>
+          <tbody id="tb-usuarios"></tbody>
+        </table>
+      </div>
+      <div class="mq-tabla-wrap" id="v-accesos" hidden>
+        <table>
+          <thead><tr><th>Fecha</th><th>Correo</th><th>Resultado</th><th>Dispositivo</th></tr></thead>
+          <tbody id="tb-accesos"></tbody>
+        </table>
+      </div>
+      <div id="v-reportes" hidden>
+        <div class="mq-tabla-wrap">
+          <table>
+            <thead><tr><th>Código</th><th>Reporte</th><th>Categoría</th><th>Estado</th></tr></thead>
+            <tbody id="tb-reportes"></tbody>
+          </table>
+        </div>
+        <p class="mq-nota">Al cambiar el estado, el mapa y el seguimiento se actualizan al instante.
+          <button class="mq-mini" type="button" id="reiniciar-reportes">Restablecer reportes de demostración</button></p>
+      </div>
+      <p class="mq-nota">Los datos se guardan en este navegador. Para compartirlos entre equipos se necesita el servidor.</p>
+    </div>
+  </dialog>
+
+  <script>
+/* =========================================================
+   Mosquera Participa
+   Mapa interactivo, formulario de reporte y seguimiento.
+   Los datos de demostración se guardan en el navegador (localStorage).
+   ========================================================= */
+(() => {
+  'use strict';
+
+  /* ---------- Datos de demostración ---------- */
+  const CATS = {
+    huecos:    { label: 'Huecos',             dep: 'Infraestructura y obras' },
+    basuras:   { label: 'Basuras',            dep: 'Aseo y servicios públicos' },
+    seguridad: { label: 'Seguridad',          dep: 'Seguridad y convivencia' },
+    servicios: { label: 'Servicios públicos', dep: 'Servicios públicos' }
+  };
+
+  // El índice de cada etapa es el valor de `status` en los reportes.
+  const STATUS = [
+    { key: 'recibido', label: 'Recibido',    text: 'Tu reporte llegó y quedó registrado.' },
+    { key: 'revision', label: 'En revisión', text: 'Verificamos la ubicación y el tipo de problema.' },
+    { key: 'gestion',  label: 'En gestión',  text: 'Se asignó a la dependencia responsable.' },
+    { key: 'resuelto', label: 'Resuelto',    text: 'El problema se atendió y el reporte se cerró.' }
+  ];
+
+  // Coordenadas en el sistema del esquema (600 x 460).
+  const ZONES = {
+    centro:     { label: 'Centro',          x: 300, y: 240 },
+    norte:      { label: 'Norte',           x: 250, y: 150 },
+    sur:        { label: 'Sur',             x: 330, y: 385 },
+    occidente:  { label: 'Occidente',       x: 110, y: 305 },
+    industrial: { label: 'Zona industrial', x: 495, y: 250 }
+  };
+
+  const reports = [
+    { id: 'MQ-2026-0155', cat: 'servicios', status: 0, zone: 'occidente', x: 100, y: 322, days: 0,
+      title: 'Falla del alumbrado en tres postes',
+      desc: 'Tres postes seguidos no encienden desde hace varias noches y la cuadra queda a oscuras.' },
+    { id: 'MQ-2026-0153', cat: 'seguridad', status: 0, zone: 'centro', x: 340, y: 272, days: 1,
+      title: 'Robos frecuentes de celulares en el paradero',
+      desc: 'Vecinos reportan varios robos al final de la tarde, cuando el paradero está lleno.' },
+    { id: 'MQ-2026-0151', cat: 'seguridad', status: 1, zone: 'sur', x: 420, y: 350, days: 3,
+      title: 'Zona sin vigilancia en horario nocturno',
+      desc: 'El parque queda sin presencia de patrullas después de las 8 p. m.' },
+    { id: 'MQ-2026-0150', cat: 'servicios', status: 2, zone: 'industrial', x: 470, y: 272, days: 4,
+      title: 'Semáforo intermitente en el cruce',
+      desc: 'El semáforo parpadea en amarillo y los camiones cruzan sin orden en hora pico.' },
+    { id: 'MQ-2026-0148', cat: 'basuras', status: 2, zone: 'centro', x: 252, y: 302, days: 3,
+      title: 'Contenedor desbordado junto a la plaza',
+      desc: 'La basura se acumula alrededor del contenedor y ya llega hasta el andén.' },
+    { id: 'MQ-2026-0146', cat: 'huecos', status: 1, zone: 'sur', x: 200, y: 392, days: 5,
+      title: 'Hundimiento de la calle tras las lluvias',
+      desc: 'Se abrió un hundimiento de casi dos metros que obliga a los carros a invadir el otro carril.' },
+    { id: 'MQ-2026-0142', cat: 'huecos', status: 2, zone: 'centro', x: 300, y: 232, days: 2,
+      title: 'Hueco en la calzada de la vía principal',
+      desc: 'Hueco de cerca de un metro en el carril derecho. Ya hay una cuadrilla asignada.' },
+    { id: 'MQ-2026-0139', cat: 'basuras', status: 3, zone: 'norte', x: 180, y: 152, days: 6,
+      title: 'Basura acumulada en una esquina',
+      desc: 'Escombros y bolsas en la esquina del parque. Se retiraron y se limpió el sitio.' },
+    { id: 'MQ-2026-0133', cat: 'huecos', status: 3, zone: 'industrial', x: 500, y: 205, days: 9,
+      title: 'Deterioro de la vía de acceso a las bodegas',
+      desc: 'La vía tenía varios huecos que dañaban los vehículos de carga. Ya fue reparada.' },
+    { id: 'MQ-2026-0129', cat: 'servicios', status: 3, zone: 'norte', x: 362, y: 132, days: 12,
+      title: 'Fuga de agua en el andén',
+      desc: 'Una tubería rota inundaba el andén. La empresa de acueducto la reparó.' }
+  ];
+
+  // Reportes que se muestran en el mapa de la portada.
+  const HERO_IDS = ['MQ-2026-0142', 'MQ-2026-0153', 'MQ-2026-0139', 'MQ-2026-0129', 'MQ-2026-0133', 'MQ-2026-0151'];
+
+  const state = { cat: 'todos', selected: null, nextNum: 160 };
+
+  /* ---------- Persistencia: los reportes sobreviven al recargar la página ---------- */
+  const STORE = 'mq_reportes_v1';
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE));
+    if (saved && Array.isArray(saved.reports) && saved.reports.length) {
+      reports.splice(0, reports.length, ...saved.reports);
+      state.nextNum = saved.nextNum;
+    }
+  } catch (_) { /* sin datos guardados: se usan los de demostración */ }
+  const save = () => {
+    try { localStorage.setItem(STORE, JSON.stringify({ reports, nextNum: state.nextNum })); } catch (_) { /* sin almacenamiento */ }
+  };
+
+  /* ---------- Utilidades ---------- */
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const NS = 'http://www.w3.org/2000/svg';
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Crea elementos HTML. Los textos se insertan como nodos de texto, nunca como HTML.
+  function h(tag, props = {}, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (v == null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+    el.append(...kids.flat().filter(k => k != null && k !== false));
+    return el;
+  }
+
+  function s(tag, props = {}, ...kids) {
+    const el = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(props)) el.setAttribute(k, v);
+    el.append(...kids);
+    return el;
+  }
+
+  function icon(name, cls = 'icon') {
+    const svg = s('svg', { class: cls, 'aria-hidden': 'true', focusable: 'false' });
+    svg.append(s('use', { href: `#i-${name}` }));
+    return svg;
+  }
+
+  const byId = id => reports.find(r => r.id === id);
+  const capitalize = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+  const daysLabel = d => (d === 0 ? 'hoy' : d === 1 ? 'ayer' : `hace ${d} días`);
+
+  function statusBadge(idx) {
+    return h('span', { class: `badge is-${STATUS[idx].key}` }, h('i', { 'aria-hidden': 'true' }), STATUS[idx].label);
+  }
+
+  function progress(idx) {
+    return h('div', {},
+      h('div', { class: 'progress', role: 'img', 'aria-label': `Etapa ${idx + 1} de 4: ${STATUS[idx].label}` },
+        ...STATUS.map((_, i) => h('span', { class: i <= idx ? 'on' : '' }))),
+      h('p', { class: 'progress-label' }, `Etapa ${idx + 1} de 4`)
+    );
+  }
+
+  /* ---------- Pines del mapa ---------- */
+  const PIN_PATH = 'M0 0C-4 -8 -11 -14 -11 -24A11 11 0 1 1 11 -24C11 -14 4 -8 0 0Z';
+
+  function buildPins(layer, list, { interactive = false, dropId = null } = {}) {
+    layer.replaceChildren();
+    [...list].sort((a, b) => a.y - b.y).forEach(r => {
+      const cat = CATS[r.cat];
+      const g = s('g', {
+        class: `pin is-${STATUS[r.status].key}${r.id === dropId ? ' pin-drop' : ''}`,
+        transform: `translate(${r.x} ${r.y})`,
+        'data-id': r.id
+      });
+      g.append(
+        s('ellipse', { class: 'pin-ring', cx: 0, cy: 0, rx: 17, ry: 6.5 }),
+        s('g', { class: 'pin-inner' },
+          s('circle', { class: 'pin-hit', cx: 0, cy: -20, r: 20 }),
+          s('ellipse', { class: 'pin-ground', cx: 0, cy: 0, rx: 9, ry: 3.5 }),
+          s('path', { class: 'pin-body', d: PIN_PATH }),
+          s('circle', { class: 'pin-dot', cx: 0, cy: -24, r: 4 })
+        )
+      );
+
+      if (interactive) {
+        g.setAttribute('role', 'button');
+        g.setAttribute('tabindex', '0');
+        g.setAttribute('aria-label', `${cat.label}: ${r.title}. ${STATUS[r.status].label}.`);
+        g.addEventListener('click', () => select(r.id, { fromPin: true }));
+        g.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            select(r.id, { fromPin: true });
+          }
+        });
+      } else {
+        g.setAttribute('aria-hidden', 'true');
+      }
+      layer.append(g);
+    });
+    if (interactive) updatePins();
+  }
+
+  function updatePins() {
+    document.querySelectorAll('#pins .pin').forEach(g => {
+      const r = byId(g.dataset.id);
+      g.classList.toggle('is-off', state.cat !== 'todos' && r.cat !== state.cat);
+      g.classList.toggle('is-selected', r.id === state.selected);
+      if (r.id === state.selected) g.setAttribute('aria-pressed', 'true');
+      else g.removeAttribute('aria-pressed');
+    });
+  }
+
+  /* ---------- Filtros ---------- */
+  const filterOptions = [
+    { key: 'todos', label: 'Todos' },
+    ...Object.entries(CATS).map(([key, c]) => ({ key, label: c.label, icon: key }))
+  ];
+
+  function buildFilters() {
+    const box = $('#filters');
+    box.replaceChildren();
+    filterOptions.forEach(o => {
+      box.append(h('button', {
+        class: 'chip', type: 'button', 'data-key': o.key,
+        onclick: () => setCat(o.key)
+      }, o.icon ? icon(o.icon) : null, o.label, h('span', { class: 'chip-count' }, '0')));
+    });
+  }
+
+  function updateFilters() {
+    document.querySelectorAll('#filters .chip').forEach(btn => {
+      const key = btn.dataset.key;
+      btn.setAttribute('aria-pressed', String(state.cat === key));
+      btn.querySelector('.chip-count').textContent =
+        key === 'todos' ? reports.length : reports.filter(r => r.cat === key).length;
+    });
+  }
+
+  function buildLegend() {
+    const ul = $('#legend');
+    ul.replaceChildren();
+    STATUS.forEach(st => {
+      ul.append(h('li', {}, h('i', { style: `background:var(--st-${st.key})`, 'aria-hidden': 'true' }), st.label));
+    });
+  }
+
+  function setCat(key) {
+    state.cat = key;
+    const sel = state.selected && byId(state.selected);
+    if (sel && key !== 'todos' && sel.cat !== key) state.selected = null;
+    refresh();
+  }
+
+  /* ---------- Lista y detalle ---------- */
+  const visibleReports = () =>
+    (state.cat === 'todos' ? reports : reports.filter(r => r.cat === state.cat));
+
+  function renderList() {
+    const list = $('#report-list');
+    const items = visibleReports();
+    list.replaceChildren();
+
+    $('#map-count').textContent =
+      items.length === 1 ? '1 reporte visible' : `${items.length} reportes visibles`;
+
+    if (!items.length) {
+      list.append(h('li', { class: 'ri-empty' }, 'No hay reportes de este tipo todavía.'));
+      return;
+    }
+    items.forEach(r => {
+      const cat = CATS[r.cat];
+      list.append(h('li', {},
+        h('button', {
+          class: 'report-item', type: 'button', 'data-id': r.id,
+          'aria-current': String(r.id === state.selected),
+          onclick: () => select(r.id)
+        },
+          h('span', { class: 'ri-icon' }, icon(r.cat)),
+          h('span', {},
+            h('span', { class: 'ri-title' }, r.title),
+            h('span', { class: 'ri-meta' }, statusBadge(r.status),
+              h('span', {}, `${ZONES[r.zone].label}, ${daysLabel(r.days)}`))
+          )
+        )
+      ));
+    });
+  }
+
+  function metaRow(term, value) {
+    return h('div', {}, h('dt', {}, term), h('dd', {}, value));
+  }
+
+  function renderDetail() {
+    const box = $('#detail');
+    box.replaceChildren();
+    const r = state.selected && byId(state.selected);
+
+    if (!r) {
+      box.append(h('div', { class: 'detail-empty' },
+        icon('pin', 'icon icon-lg'),
+        h('p', {}, 'Toca un punto del mapa o elige un reporte de la lista para ver el detalle.')));
+      return;
+    }
+    const cat = CATS[r.cat];
+    box.append(
+      h('div', { class: 'detail-top' },
+        h('span', { class: 'detail-cat' }, icon(r.cat), cat.label),
+        h('span', { class: 'detail-code' }, r.id)),
+      h('h3', { class: 'detail-title' }, r.title),
+      statusBadge(r.status),
+      h('p', { class: 'detail-desc' }, r.desc),
+      h('dl', { class: 'detail-meta' },
+        metaRow('Zona', ZONES[r.zone].label),
+        metaRow('Reportado', capitalize(daysLabel(r.days))),
+        metaRow('Dependencia', r.status >= 2 ? cat.dep : 'Por asignar')),
+      progress(r.status)
+    );
+  }
+
+  function select(id, { fromPin = false } = {}) {
+    state.selected = id;
+    refresh();
+    if (fromPin && window.matchMedia('(max-width: 959px)').matches) {
+      $('#detail').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+    }
+  }
+
+  function refresh() {
+    updateFilters();
+    updatePins();
+    renderList();
+    renderDetail();
+  }
+
+  /* ---------- Resumen ---------- */
+  function renderSummary() {
+    const total = reports.length;
+    const counts = STATUS.map((_, i) => reports.filter(r => r.status === i).length);
+
+    $('#sum-total').textContent = total;
+    $('#sum-resolved').textContent = `${total ? Math.round((counts[3] / total) * 100) : 0} %`;
+    $('#sum-active').textContent = counts[1] + counts[2];
+
+    const bar = $('#status-bar');
+    const legend = $('#status-legend');
+    bar.replaceChildren();
+    legend.replaceChildren();
+    STATUS.forEach((st, i) => {
+      if (counts[i]) {
+        bar.append(h('span', { style: `flex-grow:${counts[i]};background:var(--st-${st.key})` }));
+      }
+      legend.append(h('li', {}, h('i', { style: `background:var(--st-${st.key})`, 'aria-hidden': 'true' }), `${st.label}: ${counts[i]}`));
+    });
+
+    const bars = $('#cat-bars');
+    bars.replaceChildren();
+    const max = Math.max(1, ...Object.keys(CATS).map(k => reports.filter(r => r.cat === k).length));
+    Object.entries(CATS).forEach(([key, c]) => {
+      const n = reports.filter(r => r.cat === key).length;
+      bars.append(h('li', { class: 'bar-row' },
+        h('span', { class: 'bar-label' }, icon(key), c.label),
+        h('span', { class: 'bar-track', 'aria-hidden': 'true' },
+          h('span', { class: 'bar-fill', style: `--v:${(n / max) * 100}%` })),
+        h('span', { class: 'bar-num' }, String(n))
+      ));
+    });
+  }
+
+  /* ---------- Seguimiento ---------- */
+  function findReport(input) {
+    const v = input.trim().toUpperCase().replace(/\s+/g, '');
+    if (!v) return null;
+    if (/^\d{1,4}$/.test(v)) return reports.find(r => r.id.endsWith('-' + v.padStart(4, '0'))) || null;
+    return byId(v) || null;
+  }
+
+  function renderTrack(input) {
+    const box = $('#track-result');
+    box.replaceChildren();
+    const card = h('div', { class: 'result-card' });
+    box.append(card);
+
+    if (!input.trim()) {
+      card.append(h('div', { class: 'result-msg' }, icon('alert'),
+        h('p', {}, 'Escribe el código de tu reporte. Tiene este formato: MQ-2026-0142.')));
+      return;
+    }
+    const r = findReport(input);
+    if (!r) {
+      card.append(h('div', { class: 'result-msg' }, icon('alert'),
+        h('p', {}, 'No encontramos ese código. Revisa que tenga el formato MQ-2026-0000 o prueba con uno de los ejemplos.')));
+      return;
+    }
+
+    card.append(
+      h('div', { class: 'result-head' },
+        h('span', {}, r.id),
+        statusBadge(r.status)),
+      h('h3', { class: 'result-title' }, r.title),
+      h('p', { class: 'result-meta' },
+        `${CATS[r.cat].label} en ${ZONES[r.zone].label}. Reportado ${daysLabel(r.days)}.`),
+      h('ol', { class: 'timeline' },
+        ...STATUS.map((st, i) => {
+          const cls = i < r.status ? 'is-done' : i === r.status ? 'is-current' : 'is-todo';
+          const done = i < r.status || (i === r.status && r.status === 3);
+          return h('li', { class: cls, 'aria-current': i === r.status ? 'step' : null },
+            h('span', { class: 'tl-dot', 'aria-hidden': 'true' }, done ? icon('check') : null),
+            h('p', { class: 'tl-title' }, st.label + (i === r.status ? ' (etapa actual)' : '')),
+            h('p', { class: 'tl-text' }, st.text));
+        }))
+    );
+  }
+
+  /* ---------- Formulario de reporte ---------- */
+  const form = $('#report-form');
+  const FIELDS = ['cat', 'zona', 'desc', 'email', 'foto'];
+  let fileError = '';
+
+  function setError(key, msg) {
+    const out = $(`#err-${key}`);
+    if (out) out.textContent = msg || '';
+    const controls = key === 'cat' ? form.querySelectorAll('input[name="cat"]') : [$(`#${key}`)];
+    controls.forEach(c => {
+      if (!c) return;
+      if (msg) c.setAttribute('aria-invalid', 'true');
+      else c.removeAttribute('aria-invalid');
+    });
+  }
+
+  function validate(values) {
+    const errors = {};
+    if (!values.cat) errors.cat = 'Elige el tipo de problema.';
+    if (!values.zona) errors.zona = 'Selecciona la zona.';
+    if (values.desc.length < 15) errors.desc = 'Cuéntanos un poco más: escribe al menos 15 caracteres.';
+    if (values.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
+      errors.email = 'Escribe un correo válido, por ejemplo nombre@correo.com.';
+    }
+    if (fileError) errors.foto = fileError;
+    return errors;
+  }
+
+  function makeTitle(desc) {
+    const first = desc.split(/[.!?\n]/)[0].trim() || desc;
+    const t = first.length > 60 ? first.slice(0, 57).trimEnd() + '…' : first;
+    return capitalize(t);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(() => true, () => false);
+    }
+    return Promise.resolve(false);
+  }
+
+  let lastCreated = null;
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const values = {
+      cat: fd.get('cat'),
+      zona: fd.get('zona'),
+      ref: (fd.get('ref') || '').trim(),
+      desc: (fd.get('desc') || '').trim(),
+      email: (fd.get('email') || '').trim()
+    };
+
+    const errors = validate(values);
+    FIELDS.forEach(k => setError(k, errors[k]));
+    const firstBad = FIELDS.find(k => errors[k]);
+    if (firstBad) {
+      const target = firstBad === 'cat' ? form.querySelector('input[name="cat"]') : $(`#${firstBad}`);
+      target.focus();
+      return;
+    }
+
+    const z = ZONES[values.zona];
+    const jitter = () => Math.round((Math.random() - 0.5) * 50);
+    const report = {
+      id: `MQ-2026-${String(state.nextNum++).padStart(4, '0')}`,
+      cat: values.cat, status: 0, zone: values.zona, days: 0,
+      x: clamp(z.x + jitter(), 30, 570),
+      y: clamp(z.y + jitter(), 95, 430),
+      title: makeTitle(values.desc),
+      desc: values.ref ? `${values.desc} Referencia: ${values.ref}.` : values.desc
+    };
+    report.autor = (window.MQAuth && window.MQAuth.actual()) ? window.MQAuth.actual().correo : null;
+    reports.unshift(report);
+    save();
+    lastCreated = report;
+
+    buildPins($('#pins'), reports, { interactive: true });
+    refresh();
+    renderSummary();
+
+    $('#done-code').textContent = report.id;
+    $('#copy-code span').textContent = 'Copiar código';
+    form.hidden = true;
+    $('#form-done').hidden = false;
+    $('#done-title').focus();
+  });
+
+  // Limpia el error de un campo en cuanto la persona lo corrige.
+  form.addEventListener('input', e => {
+    const key = e.target.dataset && e.target.dataset.field;
+    if (key && key !== 'foto') setError(key, '');
+  });
+  form.addEventListener('change', e => {
+    const key = e.target.dataset && e.target.dataset.field;
+    if (key && key !== 'foto') setError(key, '');
+  });
+
+  $('#desc').addEventListener('input', e => {
+    $('#desc-count').textContent = `${e.target.value.length} de 500`;
+  });
+
+  $('#foto').addEventListener('change', e => {
+    const file = e.target.files[0];
+    const label = $('#foto-name');
+    const wrap = label.closest('.file-label');
+    fileError = '';
+    if (!file) {
+      label.textContent = 'Adjuntar una foto';
+      wrap.classList.remove('has-file');
+    } else if (file.size > 5 * 1024 * 1024) {
+      fileError = 'La foto pesa más de 5 MB. Elige una más liviana.';
+      e.target.value = '';
+      label.textContent = 'Adjuntar una foto';
+      wrap.classList.remove('has-file');
+    } else {
+      label.textContent = file.name;
+      wrap.classList.add('has-file');
+    }
+    setError('foto', fileError);
+  });
+
+  $('#copy-code').addEventListener('click', async () => {
+    if (!lastCreated) return;
+    const ok = await copyText(lastCreated.id);
+    $('#copy-code span').textContent = ok ? 'Código copiado' : 'Copia el código a mano';
+  });
+
+  $('#see-on-map').addEventListener('click', () => {
+    if (!lastCreated) return;
+    state.cat = 'todos';
+    select(lastCreated.id);
+    $('#mapa').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+  });
+
+  $('#see-track').addEventListener('click', () => {
+    if (!lastCreated) return;
+    $('#code').value = lastCreated.id;
+    renderTrack(lastCreated.id);
+    $('#seguimiento').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+  });
+
+  $('#new-report').addEventListener('click', () => {
+    form.reset();
+    fileError = '';
+    $('#foto-name').textContent = 'Adjuntar una foto';
+    $('#foto-name').closest('.file-label').classList.remove('has-file');
+    $('#desc-count').textContent = '0 de 500';
+    FIELDS.forEach(k => setError(k, ''));
+    $('#form-done').hidden = true;
+    form.hidden = false;
+    form.querySelector('input[name="cat"]').focus();
+  });
+
+  /* ---------- Seguimiento: eventos ---------- */
+  $('#track-form').addEventListener('submit', e => {
+    e.preventDefault();
+    renderTrack($('#code').value);
+  });
+
+  document.querySelectorAll('[data-example]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $('#code').value = btn.dataset.example;
+      renderTrack(btn.dataset.example);
+    });
+  });
+
+  /* ---------- Menú móvil ---------- */
+  const menuBtn = $('#menu-btn');
+  const nav = $('#nav');
+
+  function setMenu(open) {
+    nav.classList.toggle('is-open', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+    menuBtn.querySelector('use').setAttribute('href', open ? '#i-close' : '#i-menu');
+  }
+  menuBtn.addEventListener('click', () => setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'));
+  nav.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+      setMenu(false);
+      menuBtn.focus();
+    }
+  });
+
+  /* ---------- Inicio ---------- */
+  buildPins($('#hero-pins'), HERO_IDS.map(byId), { dropId: 'MQ-2026-0142' });
+  buildFilters();
+  buildLegend();
+  buildPins($('#pins'), reports, { interactive: true });
+  refresh();
+  renderSummary();
+  /* ---------- API para el panel de administración (auth.js) ---------- */
+  window.MQ = {
+    reports, STATUS, CATS,
+    setStatus(id, idx) {
+      const r = byId(id);
+      if (!r) return;
+      r.status = clamp(idx, 0, STATUS.length - 1);
+      save();
+      updatePins();
+      refresh();
+      renderSummary();
+    }
+  };
+})();
+
+  </script>
+  <script>
+/* =====================================================
+   Mosquera Participa — sesión de usuarios y administración
+   Funciona SIN servidor: los datos se guardan en el navegador (localStorage).
+   Es una solución de demostración: no reemplaza la seguridad de un servidor.
+   ===================================================== */
+(() => {
+  'use strict';
+
+  const LLAVES = { usuarios: 'mq_usuarios', accesos: 'mq_accesos', sesion: 'mq_sesion', bloqueos: 'mq_bloqueos' };
+  const MAX_FALLOS = 5;
+  const BLOQUEO_MS = 15 * 60 * 1000;
+  const SESION_MS = 7 * 24 * 60 * 60 * 1000;
+  const MAX_ACCESOS = 300;
+
+  const $ = (selector) => document.querySelector(selector);
+
+  /* ---------- Almacenamiento ---------- */
+  const leer = (llave, defecto) => {
+    try {
+      return JSON.parse(localStorage.getItem(llave)) ?? defecto;
+    } catch (_error) {
+      return defecto;
+    }
+  };
+  const escribir = (llave, valor) => {
+    try {
+      localStorage.setItem(llave, JSON.stringify(valor));
+      return true;
+    } catch (_error) {
+      return false;
+    }
+  };
+
+  /* ---------- Contraseñas: PBKDF2 con sal (nunca se guarda la clave en claro) ---------- */
+  const aHex = (bytes) => [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const deHex = (hex) => Uint8Array.from(hex.match(/../g), (par) => parseInt(par, 16));
+
+  function exigirCifrado() {
+    if (!window.crypto || !window.crypto.subtle) {
+      throw new Error('Este navegador no permite cifrar contraseñas aquí. Usa Chrome, Edge o Firefox actualizados.');
+    }
+  }
+
+  async function derivar(clave, sal) {
+    exigirCifrado();
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(clave), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: sal, iterations: 150000, hash: 'SHA-256' }, base, 256);
+    return aHex(new Uint8Array(bits));
+  }
+
+  /* ---------- Usuarios y bitácora ---------- */
+  const usuarios = () => leer(LLAVES.usuarios, []);
+  const publico = ({ id, nombre, correo, rol }) => ({ id, nombre, correo, rol });
+
+  /** Resume el dispositivo desde el navegador, para verlo en el panel. */
+  function dispositivo() {
+    const ua = navigator.userAgent;
+    if (/android/i.test(ua)) { return 'Android'; }
+    if (/iphone|ipad/i.test(ua)) { return 'iPhone/iPad'; }
+    if (/windows/i.test(ua)) { return 'PC Windows'; }
+    if (/macintosh/i.test(ua)) { return 'Mac'; }
+    if (/linux/i.test(ua)) { return 'Linux'; }
+    return 'Otro';
+  }
+
+  /** Deja constancia de cada intento de acceso, exitoso o no. */
+  function anotar(correo, exito, motivo, usuarioId = null) {
+    const lista = leer(LLAVES.accesos, []);
+    lista.unshift({ fecha: new Date().toISOString(), correo, exito, motivo, usuarioId, dispositivo: dispositivo() });
+    escribir(LLAVES.accesos, lista.slice(0, MAX_ACCESOS));
+  }
+
+  /** Devuelve la persona con sesión abierta (y cuenta activa), o null. */
+  function actual() {
+    const sesion = leer(LLAVES.sesion, null);
+    if (!sesion || sesion.expira < Date.now()) {
+      return null;
+    }
+    const usuario = usuarios().find((u) => u.id === sesion.id);
+    return usuario && usuario.activo ? publico(usuario) : null;
+  }
+
+  const abrirSesion = (usuario) => escribir(LLAVES.sesion, { id: usuario.id, expira: Date.now() + SESION_MS });
+  const cerrarSesion = () => {
+    try {
+      localStorage.removeItem(LLAVES.sesion);
+    } catch (_error) { /* sin almacenamiento: nada que borrar */ }
+  };
+
+  /** Crea una cuenta. La primera de este navegador queda como administradora. */
+  async function registrar({ nombre, correo, clave }) {
+    exigirCifrado();
+    nombre = nombre.trim();
+    correo = correo.trim().toLowerCase();
+    if (!nombre || nombre.length > 80) { throw new Error('Escribe tu nombre.'); }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) { throw new Error('Escribe un correo válido.'); }
+    if (clave.length < 8 || clave.length > 100) { throw new Error('La contraseña debe tener entre 8 y 100 caracteres.'); }
+
+    const lista = usuarios();
+    if (lista.some((u) => u.correo === correo)) { throw new Error('Ese correo ya está registrado.'); }
+
+    const sal = aHex(crypto.getRandomValues(new Uint8Array(16)));
+    const nuevo = {
+      id: Date.now(), nombre, correo, sal, hash: await derivar(clave, deHex(sal)),
+      rol: lista.some((u) => u.rol === 'admin') ? 'cliente' : 'admin',
+      activo: true, creado: new Date().toISOString(),
+    };
+    if (!escribir(LLAVES.usuarios, [...lista, nuevo])) {
+      throw new Error('No se pudo guardar. Revisa que el navegador permita almacenamiento.');
+    }
+    abrirSesion(nuevo);
+    anotar(correo, true, 'registro', nuevo.id);
+    return publico(nuevo);
+  }
+
+  /** Inicia sesión; tras 5 fallos seguidos bloquea ese correo 15 minutos. */
+  async function ingresar({ correo, clave }) {
+    exigirCifrado();
+    correo = correo.trim().toLowerCase();
+    const bloqueos = leer(LLAVES.bloqueos, {});
+    if ((bloqueos[correo]?.hasta ?? 0) > Date.now()) {
+      anotar(correo, false, 'bloqueado');
+      throw new Error('Demasiados intentos. Espera 15 minutos e inténtalo de nuevo.');
+    }
+
+    const usuario = usuarios().find((u) => u.correo === correo);
+    // Si el correo no existe se calcula igual, para que la respuesta no delate cuáles están registrados.
+    const hash = await derivar(clave, usuario ? deHex(usuario.sal) : new Uint8Array(16));
+    if (!usuario || hash !== usuario.hash) {
+      const fallos = (bloqueos[correo]?.fallos ?? 0) + 1;
+      bloqueos[correo] = fallos >= MAX_FALLOS ? { fallos: 0, hasta: Date.now() + BLOQUEO_MS } : { fallos, hasta: 0 };
+      escribir(LLAVES.bloqueos, bloqueos);
+      anotar(correo, false, usuario ? 'clave incorrecta' : 'correo no registrado', usuario?.id);
+      throw new Error('Correo o contraseña incorrectos.');
+    }
+    if (!usuario.activo) {
+      anotar(correo, false, 'cuenta desactivada', usuario.id);
+      throw new Error('Tu cuenta está desactivada. Contacta al administrador.');
+    }
+    delete bloqueos[correo];
+    escribir(LLAVES.bloqueos, bloqueos);
+    abrirSesion(usuario);
+    anotar(correo, true, 'ingreso', usuario.id);
+    return publico(usuario);
+  }
+
+  /* ---------- Administración (solo con rol admin y nunca sobre uno mismo) ---------- */
+  function cambiarUsuario(id, cambios) {
+    const yo = actual();
+    if (!yo || yo.rol !== 'admin' || yo.id === id) { return; }
+    escribir(LLAVES.usuarios, usuarios().map((u) => (u.id === id ? { ...u, ...cambios } : u)));
+  }
+
+  function eliminarUsuario(id) {
+    const yo = actual();
+    if (!yo || yo.rol !== 'admin' || yo.id === id) { return; }
+    escribir(LLAVES.usuarios, usuarios().filter((u) => u.id !== id));
+  }
+
+  /* ---------- Interfaz: ventana de ingreso ---------- */
+  const dlgAuth = $('#dlg-auth');
+  const authMsg = $('#auth-msg');
+
+  const mostrarMensaje = (nodo, texto) => {
+    nodo.textContent = texto;
+    nodo.hidden = !texto;
+  };
+
+  function vistaAuth(vista) {
+    const esLogin = vista === 'login';
+    $('#form-login').hidden = !esLogin;
+    $('#form-registro').hidden = esLogin;
+    $('#tab-login').setAttribute('aria-pressed', String(esLogin));
+    $('#tab-registro').setAttribute('aria-pressed', String(!esLogin));
+    $('#auth-titulo').textContent = esLogin ? 'Ingresa a tu cuenta' : 'Crea tu cuenta';
+    mostrarMensaje(authMsg, '');
+  }
+
+  async function enviarAuth(evento, accion) {
+    evento.preventDefault();
+    const formulario = evento.target;
+    const boton = formulario.querySelector('button[type="submit"]');
+    mostrarMensaje(authMsg, '');
+    boton.disabled = true;
+    try {
+      await accion(Object.fromEntries(new FormData(formulario)));
+      formulario.reset();
+      dlgAuth.close();
+      pintarNav();
+    } catch (error) {
+      mostrarMensaje(authMsg, error.message);
+    } finally {
+      boton.disabled = false;
+    }
+  }
+
+  /* ---------- Interfaz: menú ---------- */
+  const enlace = $('#nav-sesion');
+
+  function pintarNav() {
+    document.querySelectorAll('[data-nav-panel]').forEach((nodo) => nodo.remove());
+    const yo = actual();
+    if (!yo) {
+      enlace.textContent = 'Ingresar';
+      return;
+    }
+    enlace.textContent = `Salir (${yo.nombre.split(' ')[0]})`;
+    if (yo.rol === 'admin') {
+      const item = document.createElement('li');
+      item.dataset.navPanel = '';
+      const panel = document.createElement('a');
+      panel.href = '#';
+      panel.textContent = 'Panel';
+      panel.addEventListener('click', (evento) => {
+        evento.preventDefault();
+        abrirPanel();
+      });
+      item.append(panel);
+      enlace.closest('li').before(item);
+    }
+    const correo = $('#email');
+    if (correo && !correo.value) {
+      correo.value = yo.correo; // el formulario de reporte usa el correo de la cuenta
+    }
+  }
+
+  enlace.addEventListener('click', (evento) => {
+    evento.preventDefault();
+    if (actual()) {
+      cerrarSesion();
+      pintarNav();
+    } else {
+      vistaAuth('login');
+      dlgAuth.showModal();
+    }
+  });
+
+  /* ---------- Interfaz: panel de administración ---------- */
+  const dlgAdmin = $('#dlg-admin');
+
+  /** Crea un elemento con texto seguro (textContent, nunca innerHTML). */
+  function el(etiqueta, texto, clase) {
+    const nodo = document.createElement(etiqueta);
+    if (texto !== undefined) { nodo.textContent = texto; }
+    if (clase) { nodo.className = clase; }
+    return nodo;
+  }
+
+  const fecha = (iso) => (iso
+    ? new Date(iso).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' })
+    : 'Nunca');
+
+  function mini(texto, alHacerClic, clase = '') {
+    const boton = el('button', texto, `mq-mini ${clase}`);
+    boton.type = 'button';
+    boton.addEventListener('click', alHacerClic);
+    return boton;
+  }
+
+  function pintarPanel() {
+    const yo = actual();
+    if (!yo || yo.rol !== 'admin') {
+      dlgAdmin.close();
+      return;
+    }
+    const lista = usuarios();
+    const bitacora = leer(LLAVES.accesos, []);
+
+    $('#n-usuarios').textContent = String(lista.length);
+    $('#n-activos').textContent = String(lista.filter((u) => u.activo).length);
+    $('#n-ingresos').textContent = String(bitacora.filter((a) => a.exito).length);
+    $('#n-fallidos').textContent = String(bitacora.filter((a) => !a.exito).length);
+
+    const cuerpoUsuarios = $('#tb-usuarios');
+    cuerpoUsuarios.replaceChildren();
+    for (const u of lista) {
+      const fila = el('tr');
+      const quien = el('td');
+      quien.append(el('strong', u.nombre), el('br'), el('small', u.correo));
+
+      const acciones = el('td');
+      const grupo = el('div', undefined, 'mq-acciones');
+      acciones.append(grupo);
+      if (u.id === yo.id) {
+        grupo.append(el('small', 'Tu cuenta'));
+      } else {
+        grupo.append(
+          mini(u.rol === 'admin' ? 'Quitar admin' : 'Hacer admin', () => { cambiarUsuario(u.id, { rol: u.rol === 'admin' ? 'cliente' : 'admin' }); pintarPanel(); }),
+          mini(u.activo ? 'Desactivar' : 'Activar', () => { cambiarUsuario(u.id, { activo: !u.activo }); pintarPanel(); }),
+          mini('Eliminar', () => {
+            if (confirm(`¿Eliminar a ${u.nombre}? Esta acción no se puede deshacer.`)) {
+              eliminarUsuario(u.id);
+              pintarPanel();
+            }
+          }, 'mq-mini--peligro'),
+        );
+      }
+      const propios = bitacora.filter((a) => a.exito && a.usuarioId === u.id);
+      fila.append(
+        quien,
+        el('td', u.rol === 'admin' ? 'Administrador' : 'Cliente'),
+        el('td', u.activo ? 'Activa' : 'Desactivada', u.activo ? 'mq-ok' : 'mq-mal'),
+        el('td', fecha(propios[0]?.fecha)),
+        el('td', String(propios.length)),
+        acciones,
+      );
+      cuerpoUsuarios.append(fila);
+    }
+
+    const cuerpoAccesos = $('#tb-accesos');
+    cuerpoAccesos.replaceChildren();
+    for (const a of bitacora.slice(0, 100)) {
+      const fila = el('tr');
+      fila.append(
+        el('td', fecha(a.fecha)),
+        el('td', a.correo),
+        el('td', `${a.exito ? 'Entró' : 'Falló'}: ${a.motivo}`, a.exito ? 'mq-ok' : 'mq-mal'),
+        el('td', a.dispositivo),
+      );
+      cuerpoAccesos.append(fila);
+    }
+
+    pintarReportes();
+  }
+
+  /** Lista los reportes del mapa y deja cambiar su estado. */
+  function pintarReportes() {
+    const cuerpo = $('#tb-reportes');
+    cuerpo.replaceChildren();
+    if (!window.MQ) { return; }
+    for (const r of window.MQ.reports) {
+      const selector = el('select');
+      selector.setAttribute('aria-label', `Estado del reporte ${r.id}`);
+      window.MQ.STATUS.forEach((etapa, indice) => {
+        const opcion = el('option', etapa.label);
+        opcion.value = String(indice);
+        opcion.selected = indice === r.status;
+        selector.append(opcion);
+      });
+      selector.addEventListener('change', () => window.MQ.setStatus(r.id, Number(selector.value)));
+
+      const fila = el('tr');
+      const estado = el('td');
+      estado.append(selector);
+      fila.append(el('td', r.id), el('td', r.title), el('td', window.MQ.CATS[r.cat].label), estado);
+      cuerpo.append(fila);
+    }
+  }
+
+  function vistaPanel(vista) {
+    ['usuarios', 'accesos', 'reportes'].forEach((nombre) => {
+      $(`#v-${nombre}`).hidden = nombre !== vista;
+    });
+    dlgAdmin.querySelectorAll('[data-vista]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vista === vista)));
+  }
+
+  function abrirPanel() {
+    vistaPanel('usuarios');
+    pintarPanel();
+    dlgAdmin.showModal();
+  }
+
+  /** Descarga la bitácora de accesos como CSV (evidencia de quién entró). */
+  function descargarCsv() {
+    const segura = (valor) => {
+      const texto = String(valor ?? '');
+      return `"${(/^[=+\-@]/.test(texto) ? `'${texto}` : texto).replaceAll('"', '""')}"`; // evita fórmulas en Excel
+    };
+    const filas = [['fecha', 'correo', 'resultado', 'motivo', 'dispositivo']]
+      .concat(leer(LLAVES.accesos, []).map((a) => [a.fecha, a.correo, a.exito ? 'entró' : 'falló', a.motivo, a.dispositivo]));
+    const blob = new Blob([`\ufeff${filas.map((f) => f.map(segura).join(',')).join('\n')}`], { type: 'text/csv;charset=utf-8' });
+    const enlaceCsv = el('a');
+    enlaceCsv.href = URL.createObjectURL(blob);
+    enlaceCsv.download = 'accesos-mosquera-participa.csv';
+    enlaceCsv.click();
+    URL.revokeObjectURL(enlaceCsv.href);
+  }
+
+  /* ---------- Eventos ---------- */
+  $('#tab-login').addEventListener('click', () => vistaAuth('login'));
+  $('#tab-registro').addEventListener('click', () => vistaAuth('registro'));
+  $('#form-login').addEventListener('submit', (e) => enviarAuth(e, ingresar));
+  $('#form-registro').addEventListener('submit', (e) => enviarAuth(e, registrar));
+  dlgAdmin.querySelectorAll('[data-vista]').forEach((b) => b.addEventListener('click', () => vistaPanel(b.dataset.vista)));
+  $('#csv').addEventListener('click', descargarCsv);
+  $('#reiniciar-reportes').addEventListener('click', () => {
+    if (confirm('Se borrarán los reportes nuevos y los cambios de estado. ¿Continuar?')) {
+      localStorage.removeItem('mq_reportes_v1');
+      location.reload();
+    }
+  });
+  document.addEventListener('click', (evento) => {
+    const cerrar = evento.target.closest('[data-cerrar]');
+    if (cerrar) { cerrar.closest('dialog').close(); }
+  });
+
+  window.MQAuth = { actual };
+  pintarNav();
+})();
+
+  </script>
+</body>
+</html>

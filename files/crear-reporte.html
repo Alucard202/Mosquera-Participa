@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reportar un problema · Mosquera Participa</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
+  <link href="css/estilos.css" rel="stylesheet">
+</head>
+<body data-pagina="crear">
+  <header id="navbar-mp"></header>
+
+  <main class="container py-4">
+    <h1 class="h3 fw-bold mb-1">Reportar un problema</h1>
+    <p class="text-muted">No necesitas registrarte. Completa los datos y marca el lugar en el mapa.</p>
+
+    <!-- Formulario (se oculta al enviar y se muestra la confirmación) -->
+    <form id="form-reporte" class="card" novalidate>
+      <div class="card-body p-4">
+        <div class="row g-4">
+
+          <!-- Columna izquierda: datos del reporte -->
+          <div class="col-lg-6">
+            <fieldset class="mb-3">
+              <legend class="form-label fw-semibold fs-6">Categoría *</legend>
+              <div class="row g-2 position-relative" id="categorias"></div>
+              <div class="text-danger small d-none" id="err-cat">Elige una categoría.</div>
+            </fieldset>
+
+            <div class="mb-3">
+              <label for="titulo" class="form-label fw-semibold">Título *</label>
+              <input id="titulo" class="form-control" maxlength="80" required minlength="5" placeholder="Ej: Hueco grande frente al colegio">
+              <div class="invalid-feedback">Escribe un título de al menos 5 caracteres.</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="descripcion" class="form-label fw-semibold">Descripción *</label>
+              <textarea id="descripcion" class="form-control" rows="4" maxlength="500" required minlength="15"
+                        placeholder="Cuéntanos qué pasa y desde cuándo."></textarea>
+              <div class="form-text"><span id="cuenta">0</span>/500 caracteres</div>
+              <div class="invalid-feedback">Describe el problema con al menos 15 caracteres.</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="barrio" class="form-label fw-semibold">Barrio *</label>
+              <select id="barrio" class="form-select" required><option value="">Selecciona…</option></select>
+              <div class="invalid-feedback">Selecciona el barrio.</div>
+            </div>
+
+            <div class="mb-0">
+              <label for="foto" class="form-label fw-semibold">Foto (opcional)</label>
+              <input id="foto" type="file" class="form-control" accept="image/*">
+              <img id="vista-foto" class="img-fluid mt-2 d-none" alt="Vista previa de la foto">
+            </div>
+          </div>
+
+          <!-- Columna derecha: ubicación en el mapa -->
+          <div class="col-lg-6">
+            <label class="form-label fw-semibold">Ubicación * <span class="fw-normal text-muted">(haz clic en el mapa)</span></label>
+            <div id="mapa-form" class="mapa mapa-sm" role="application" aria-label="Mapa para elegir la ubicación"></div>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+              <button type="button" class="btn btn-sm btn-outline-verde" id="btn-gps"><i class="bi bi-crosshair"></i> Usar mi ubicación</button>
+              <span class="small text-muted align-self-center" id="coords">Aún no has marcado un punto.</span>
+            </div>
+            <div class="text-danger small d-none" id="err-ubic">Marca la ubicación en el mapa.</div>
+            <input type="hidden" id="lat"><input type="hidden" id="lng">
+          </div>
+        </div>
+      </div>
+      <div class="card-footer bg-white d-flex justify-content-between flex-wrap gap-2 p-3">
+        <a href="index.html" class="btn btn-outline-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-mp"><i class="bi bi-send"></i> Enviar reporte</button>
+      </div>
+    </form>
+
+    <!-- Confirmación -->
+    <div id="exito" class="card text-center d-none"><div class="card-body p-5">
+      <i class="bi bi-check-circle-fill text-success" style="font-size:3.5rem"></i>
+      <h2 class="h4 fw-bold mt-2">¡Reporte enviado!</h2>
+      <p class="text-muted mb-1">Guarda este código para seguir el estado:</p>
+      <p class="display-6 fw-bold text-success" id="codigo"></p>
+      <div class="d-flex justify-content-center flex-wrap gap-2">
+        <a id="ver-reporte" class="btn btn-verde" href="reportes.html">Ver mi reporte</a>
+        <a class="btn btn-outline-verde" href="index.html">Ir al mapa</a>
+        <a class="btn btn-outline-secondary" href="crear-reporte.html">Crear otro</a>
+      </div>
+    </div></div>
+  </main>
+
+  <footer id="footer-mp"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/mapa.js"></script>
+  <script>
+    /* ---- Lógica del formulario de reporte ---- */
+    document.addEventListener('DOMContentLoaded', () => {
+      const $ = (id) => document.getElementById(id);
+      let fotoDatos = null;
+
+      // Categorías como "tarjetas" seleccionables (radio buttons accesibles)
+      $('categorias').innerHTML = Object.entries(MP.CATEGORIAS).map(([k, v]) => `
+        <div class="col-4 col-md-4">
+          <input type="radio" class="cat-opcion" name="categoria" id="cat-${k}" value="${k}">
+          <label for="cat-${k}"><i class="bi ${v.icono}"></i>${v.label}</label>
+        </div>`).join('');
+      MP.BARRIOS.forEach(b => $('barrio').insertAdjacentHTML('beforeend', `<option>${b}</option>`));
+
+      // Contador de caracteres
+      $('descripcion').addEventListener('input', e => { $('cuenta').textContent = e.target.value.length; });
+
+      // Mapa con selector de ubicación
+      const mapa = MapaMP.crear('mapa-form', 14);
+      const sel = MapaMP.selector(mapa, (lat, lng) => {
+        $('lat').value = lat; $('lng').value = lng;
+        $('coords').textContent = `Lat ${lat.toFixed(5)}, Lng ${lng.toFixed(5)}`;
+        $('err-ubic').classList.add('d-none');
+      });
+      $('btn-gps').addEventListener('click', () => {
+        if (!navigator.geolocation) { alert('Tu navegador no permite geolocalización.'); return; }
+        navigator.geolocation.getCurrentPosition(
+          p => sel.fijar(p.coords.latitude, p.coords.longitude, true),
+          () => alert('No pudimos obtener tu ubicación. Marca el punto en el mapa.'));
+      });
+
+      // Foto: se reduce a máx. 640 px para que quepa en localStorage
+      $('foto').addEventListener('change', (e) => {
+        const archivo = e.target.files[0];
+        if (!archivo) { fotoDatos = null; $('vista-foto').classList.add('d-none'); return; }
+        const lector = new FileReader();
+        lector.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const k = Math.min(1, 640 / Math.max(img.width, img.height));
+            const cv = document.createElement('canvas');
+            cv.width = img.width * k; cv.height = img.height * k;
+            cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+            fotoDatos = cv.toDataURL('image/jpeg', 0.7);
+            $('vista-foto').src = fotoDatos; $('vista-foto').classList.remove('d-none');
+          };
+          img.src = lector.result;
+        };
+        lector.readAsDataURL(archivo);
+      });
+
+      // Envío con validación de Bootstrap + validaciones propias
+      $('form-reporte').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const cat = form.querySelector('input[name="categoria"]:checked');
+        const hayUbic = $('lat').value !== '';
+        form.classList.add('was-validated');
+        $('err-cat').classList.toggle('d-none', !!cat);
+        $('err-ubic').classList.toggle('d-none', hayUbic);
+        if (!form.checkValidity() || !cat || !hayUbic) return;
+
+        const nuevo = MP.agregar({
+          titulo: $('titulo').value.trim(), descripcion: $('descripcion').value.trim(),
+          categoria: cat.value, barrio: $('barrio').value,
+          lat: parseFloat($('lat').value), lng: parseFloat($('lng').value), foto: fotoDatos
+        });
+        if (!nuevo) { alert('No se pudo guardar el reporte (espacio lleno). Prueba sin foto.'); return; }
+
+        form.classList.add('d-none');
+        $('codigo').textContent = nuevo.id;
+        $('ver-reporte').href = 'reportes.html?id=' + encodeURIComponent(nuevo.id);
+        $('exito').classList.remove('d-none');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  </script>
+</body>
+</html>
